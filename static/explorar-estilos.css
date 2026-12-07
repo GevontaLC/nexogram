@@ -1,0 +1,185 @@
+/* Diseño de la página Explorar */
+
+.feed-main {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 24px 60px;
+    margin: 0 auto !important;
+}
+
+.explorar-busqueda {
+    display: flex;
+    max-width: 500px;
+    margin: 0 auto 30px;
+    gap: 8px;
+}
+
+.explorar-busqueda input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.explorar-busqueda button {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    background: #0095f6;
+    color: white;
+    cursor: pointer;
+}
+
+.seccion-titulo {
+    margin: 24px 0 14px;
+    font-size: 18px;
+    color: white;
+}
+
+/* Categorías */
+.categorias-scroll,
+.reels-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.categoria-card {
+    position: relative;
+    flex: 0 0 120px;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #222;
+}
+
+.categoria-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.6);
+}
+
+.categoria-card span {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Reels */
+.reel-card {
+    position: relative;
+    flex: 0 0 150px;
+    height: 230px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #222;
+}
+
+.reel-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.reel-overlay {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    color: white;
+    text-shadow: 0 1px 4px black;
+}
+
+/* Cuentas recomendadas */
+.grid-usuarios {
+    display: flex;
+    gap: 12px;
+}
+
+.card-usuario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    min-width: 0;
+}
+
+.card-usuario img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.card-usuario p {
+    font-size: 13px;
+    color: #aaa !important;
+}
+
+.btn-seguir {
+    margin-left: auto;
+    color: #0095f6 !important;
+    font-weight: bold;
+}
+
+/* Cuadrícula de publicaciones */
+.grid-explorar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.grid-item {
+    aspect-ratio: 1 / 1;
+    background: #222;
+    min-width: 0;
+}
+
+.grid-item > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.grid-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.grid-item:hover .grid-overlay,
+.grid-item:focus-within .grid-overlay {
+    opacity: 1;
+}
+
+@media (max-width: 700px) {
+    .feed-main {
+        padding: 16px 10px 40px;
+    }
+
+    .card-usuario {
+        width: 100% !important;
+    }
+
+    .categoria-card {
+        flex-basis: 100px;
+        height: 100px;
+    }
+
+    .reel-card {
+        flex-basis: 120px;
+        height: 190px;
+    }
+}

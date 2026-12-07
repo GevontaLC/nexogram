@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportar un problema - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .reporte-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 30px; margin-top: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 8px; color: var(--text-color); }
+        .form-group select, .form-group textarea, .form-group input[type="file"] { 
+            width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; 
+            background: var(--bg-secondary); color: var(--text-color); outline: none; font-family: inherit; font-size: 14px;
+        }
+        .form-group textarea { resize: vertical; height: 120px; }
+        .btn-enviar { background: #0095f6; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .btn-enviar:hover { background: #1877f2; }
+        
+        /* Zona para subir archivos */
+        .upload-area { border: 2px dashed var(--border-color); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; background: var(--bg-secondary); }
+        .upload-area:hover { background: var(--border-color); }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/feed" style="color:var(--text-color); text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>🚩 Reportar un problema</h2>
+        </div>
+
+        <!-- Alertas de éxito -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background:#d4edda; color:#155724; padding:15px; border-radius:5px; margin-bottom:20px; text-align:center; font-weight:bold;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">
+            Cuéntanos qué está fallando. Nuestro equipo lo revisará lo antes posible.
+        </p>
+
+        <form action="/enviar_reporte" method="POST" enctype="multipart/form-data" class="reporte-box">
+            
+            <!-- Tipo de problema -->
+            <div class="form-group">
+                <label>¿Qué tipo de problema tienes?</label>
+                <select name="tipo_problema" required>
+                    <option value="" disabled selected>Selecciona una opción...</option>
+                    <option value="error_instagram">Reportar un problema (Error general)</option>
+                    <option value="no_funciona">Algo no funciona</option>
+                    <option value="inicio_sesion">Problemas de inicio de sesión</option>
+                    <option value="publicaciones">Problemas con publicaciones</option>
+                    <option value="reels">Problemas con Reels</option>
+                    <option value="mensajes">Problemas con mensajes</option>
+                    <option value="comentarios">Problemas con comentarios</option>
+                    <option value="notificaciones">Problemas con notificaciones</option>
+                    <option value="perfil">Problemas con el perfil</option>
+                    <option value="busqueda">Problemas de búsqueda</option>
+                    <option value="carga">Problemas de carga</option>
+                    <option value="conexion">Problemas de conexión</option>
+                </select>
+            </div>
+
+            <!-- Descripción del problema -->
+            <div class="form-group">
+                <label>Describe el problema detalladamente</label>
+                <textarea name="descripcion" placeholder="Cuéntanos qué pasó, qué estabas haciendo y qué mensaje de error viste..." required></textarea>
+            </div>
+
+            <!-- Adjuntar capturas de pantalla -->
+            <div class="form-group">
+                <label>Adjuntar capturas de pantalla (opcional)</label>
+                <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                    <i class="fa-solid fa-cloud-arrow-up" style="font-size: 30px; color: #8e8e8e; margin-bottom: 10px;"></i>
+                    <p style="font-size: 14px; color: var(--text-color);">Haz clic para subir imágenes</p>
+                    <p style="font-size: 12px; color: var(--text-secondary);">PNG, JPG o JPEG (Máx. 5MB)</p>
+                    <input type="file" id="file-input" name="captura" style="display:none;" accept="image/*" onchange="alert('Imagen adjuntada: ' + this.files[0].name)">
+                </div>
+            </div>
+
+            <!-- Botón de enviar -->
+            <button type="submit" class="btn-enviar">Enviar reporte</button>
+        </form>
+    </main>
+</div>
+</body>
+</html>

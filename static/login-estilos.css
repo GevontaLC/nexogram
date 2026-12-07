@@ -1,0 +1,120 @@
+body.login-body {
+    display: block !important;
+    min-height: 100vh;
+    height: auto !important;
+    overflow: auto !important;
+    background: #000 !important;
+}
+
+.login-body #app-frame {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 100% !important;
+    min-height: 100vh;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 24px 16px;
+    background: #000 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 350px;
+}
+
+.login-box,
+.signup-box {
+    background: #121212;
+    border: 1px solid #363636;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.login-box {
+    padding: 40px 35px 30px;
+}
+
+.login-logo {
+    color: #fff !important;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 0 0 30px;
+}
+
+.login-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 13px 12px;
+    border: 1px solid #444 !important;
+    border-radius: 6px;
+    background: #1d1d1d !important;
+    color: #fff !important;
+    font-size: 14px;
+    outline: none;
+}
+
+.login-box input:focus {
+    border-color: #888 !important;
+}
+
+.login-box input::placeholder {
+    color: #aaa !important;
+}
+
+.btn-login {
+    margin-top: 8px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #0095f6;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-login:hover {
+    background: #1877d2;
+}
+
+.signup-box {
+    margin-top: 12px;
+    padding: 22px 15px;
+    color: #f5f5f5;
+    font-size: 14px;
+}
+
+.signup-box a {
+    color: #0095f6 !important;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Estas opciones todavía no están conectadas */
+.divider,
+.btn-facebook,
+.forgot-password {
+    display: none !important;
+}
+
+@media (max-width: 400px) {
+    .login-box {
+        padding: 35px 20px;
+    }
+
+    .login-logo {
+        font-size: 34px;
+    }
+}

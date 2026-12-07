@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login-estilos.css') }}">
+</head>
+<body class="login-body">
+<div id="app-frame">
+    <div class="login-wrapper">
+        <div class="login-box">
+            <h1 class="login-logo">Nexogram</h1>
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}{% for message in messages %}<p style="color: red; font-size: 12px; margin-bottom: 10px; text-align:center;">{{ message }}</p>{% endfor %}{% endif %}
+            {% endwith %}
+
+            <form action="/entrar" method="POST">
+        <input type="hidden" name="token_seguridad"
+               value="{{ token_seguridad_formulario() }}">
+
+                <input type="text" name="email" placeholder="Teléfono, usuario o correo electrónico" required>
+                <input type="password" name="password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-login">Iniciar sesión</button>
+            </form>
+            <div class="divider"><span class="line"></span><span class="text">O</span><span class="line"></span></div>
+            <button class="btn-facebook"><span style="font-weight:bold; font-size:16px; margin-right:5px;">f</span> Iniciar sesión con Facebook</button>
+            <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+        </div>
+        <div class="signup-box">
+            ¿No tienes una cuenta? <a href="/registro">Regístrate</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

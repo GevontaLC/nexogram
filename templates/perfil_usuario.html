@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perfil de {{ user_info.usuario }} - Nexogram</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .perfil-otro {
+            flex: 1;
+            min-width: 0;
+            max-width: 935px;
+            padding: 35px 24px;
+            margin: 0 auto;
+            color: white;
+        }
+
+        .perfil-cabecera {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #333;
+        }
+
+        .perfil-foto {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .perfil-datos {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .perfil-datos h1 {
+            font-size: 22px;
+            overflow-wrap: anywhere;
+            margin-bottom: 12px;
+        }
+
+        .perfil-botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .perfil-botones button,
+        .perfil-botones a,
+        .opciones button {
+            display: inline-block;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 13px;
+            background: #262626;
+            color: white !important;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .perfil-botones button:hover,
+        .perfil-botones a:hover,
+        .opciones button:hover {
+            background: #404040;
+        }
+
+        #seguir {
+            background: #0095f6;
+        }
+
+        .estadisticas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 12px 0;
+        }
+
+        .perfil-datos p {
+            margin: 7px 0;
+        }
+
+        .perfil-nota {
+            color: #aaa !important;
+            font-size: 13px;
+        }
+
+        .opciones {
+            display: none;
+            padding: 14px;
+            margin: 20px 0;
+            border: 1px solid #333;
+            border-radius: 10px;
+        }
+
+        .opciones p {
+            color: #aaa !important;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .opciones button {
+            margin: 4px;
+        }
+
+        .perfil-seccion {
+            margin: 25px 0 15px;
+            font-size: 16px;
+        }
+
+        .publicaciones-perfil {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .publicaciones-perfil img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+
+        .vacio {
+            grid-column: 1 / -1;
+            color: #aaa !important;
+        }
+
+        @media (max-width: 700px) {
+            .perfil-otro {
+                padding: 20px 12px;
+            }
+
+            .perfil-cabecera {
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .perfil-foto {
+                width: 75px;
+                height: 75px;
+            }
+
+            .estadisticas {
+                gap: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+
+    {% include 'sidebar.html' %}
+
+    <main class="perfil-otro">
+        <div class="perfil-cabecera">
+            <img
+                class="perfil-foto"
+                src="{{ user_info.foto }}"
+                alt="Foto de {{ user_info.usuario }}"
+            >
+
+            <div class="perfil-datos">
+                <h1>
+                    @{{ user_info.usuario }}
+                    {% if user_info.verificado %}
+                    <i class="fa-solid fa-circle-check"
+                       style="color:#0095f6; font-size:16px;"
+                       title="Cuenta verificada"></i>
+                    {% endif %}
+                </h1>
+
+                <div class="perfil-botones">
+                    <button id="seguir" type="button">Seguir</button>
+
+                    {% if user_info.usuario == 'maria.viaja' %}
+                    <a href="/mensajes/1">Enviar mensaje</a>
+                    {% elif user_info.usuario == 'cafeconluz' %}
+                    <a href="/mensajes/2">Enviar mensaje</a>
+                    {% else %}
+                    <a href="/mensajes">Ir a mensajes</a>
+                    {% endif %}
+
+                    <button id="compartir" type="button">Compartir perfil</button>
+                    <button id="copiar" type="button">Copiar enlace</button>
+                    <button id="abrir-opciones" type="button">⋯ Opciones</button>
+                </div>
+
+                <div class="estadisticas">
+                    <span><strong>{{ publicaciones|length }}</strong> publicaciones</span>
+                    <span><strong>{{ user_info.seguidores }}</strong> seguidores</span>
+                    <span>Seguidos: no disponible</span>
+                </div>
+
+                <p><strong>{{ user_info.nombre }}</strong></p>
+                <p>{{ user_info.tipo }} · Apasionado por compartir momentos.</p>
+                <p class="perfil-nota">Fecha de incorporación: no disponible</p>
+            </div>
+        </div>
+
+        <div id="opciones" class="opciones">
+            <p>Opciones de prueba: no cambian la privacidad ni bloquean cuentas reales.</p>
+
+            <button type="button" data-prueba="silenciar_mensajes">
+                Silenciar mensajes
+            </button>
+            <button type="button" data-prueba="silenciar_llamadas">
+                Silenciar llamadas
+            </button>
+            <button type="button" data-prueba="restringir">
+                Restringir
+            </button>
+            <button type="button" data-prueba="bloquear">
+                Bloquear
+            </button>
+            <button type="button" id="reportar">
+                Reportar
+            </button>
+            <button type="button" id="informacion">
+                Información de la cuenta
+            </button>
+        </div>
+
+        <div class="perfil-botones" style="margin-top:24px;">
+            <a href="#publicaciones">Publicaciones</a>
+            <a href="{{ url_for('reels.perfil', nombre=user_info.usuario) }}">
+                Ver Reels
+            </a>
+        </div>
+
+        <h2 id="publicaciones" class="perfil-seccion">Publicaciones</h2>
+
+        <div class="publicaciones-perfil">
+            {% for post in publicaciones %}
+            <img src="{{ post.imagen }}" alt="Publicación de {{ user_info.usuario }}">
+            {% else %}
+            <p class="vacio">Este usuario aún no tiene publicaciones.</p>
+            {% endfor %}
+        </div>
+
+        <p class="perfil-nota" style="margin-top:20px;">
+            Historias destacadas: no disponibles por ahora.
+        </p>
+    </main>
+</div>
+
+<script>
+    const usuarioPerfil = {{ user_info.usuario | tojson }};
+    const clavePerfil = 'perfil_prueba_' + usuarioPerfil;
+
+    function leerEstado() {
+        try {
+            return JSON.parse(localStorage.getItem(clavePerfil)) || {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function guardarEstado(estado) {
+        try {
+            localStorage.setItem(clavePerfil, JSON.stringify(estado));
+            return true;
+        } catch (error) {
+            alert('No se pudo guardar la prueba en este navegador.');
+            return false;
+        }
+    }
+
+    const seguir = document.getElementById('seguir');
+
+    function actualizarSeguir() {
+        seguir.textContent = leerEstado().siguiendo ? 'Siguiendo' : 'Seguir';
+    }
+
+    seguir.addEventListener('click', function () {
+        const estado = leerEstado();
+        estado.siguiendo = !estado.siguiendo;
+        if (guardarEstado(estado)) actualizarSeguir();
+    });
+
+    actualizarSeguir();
+
+    const opciones = document.getElementById('opciones');
+    document.getElementById('abrir-opciones').addEventListener('click', function () {
+        opciones.style.display = opciones.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.querySelectorAll('[data-prueba]').forEach(function (boton) {
+        const nombreOriginal = boton.textContent.trim();
+
+        function actualizar() {
+            const activo = leerEstado()[boton.dataset.prueba];
+            boton.textContent = nombreOriginal + (activo ? ' ✓' : '');
+        }
+
+        boton.addEventListener('click', function () {
+            const estado = leerEstado();
+            const clave = boton.dataset.prueba;
+            estado[clave] = !estado[clave];
+
+            if (guardarEstado(estado)) {
+                actualizar();
+                alert('Opción de prueba. No cambia la privacidad ni afecta a otra cuenta.');
+            }
+        });
+
+        actualizar();
+    });
+
+    async function copiarEnlace() {
+        try {
+            await navigator.clipboard.writeText(location.href);
+            alert('Enlace copiado.');
+        } catch (error) {
+            prompt('Copia este enlace:', location.href);
+        }
+    }
+
+    document.getElementById('copiar').addEventListener('click', copiarEnlace);
+
+    document.getElementById('compartir').addEventListener('click', async function () {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'Perfil de ' + usuarioPerfil,
+                    url: location.href
+                });
+            } catch (error) {
+                // El usuario puede cerrar la ventana sin compartir.
+            }
+        } else {
+            copiarEnlace();
+        }
+    });
+
+    document.getElementById('reportar').addEventListener('click', function () {
+        alert('Reporte de prueba: no se envió ningún reporte.');
+    });
+
+    document.getElementById('informacion').addEventListener('click', function () {
+        alert('Cuenta de prueba: @' + usuarioPerfil +
+              '\nFecha de incorporación: no disponible.');
+    });
+</script>
+</body>
+</html>

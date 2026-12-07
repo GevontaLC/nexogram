@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Crear Reel</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.wrap { margin-left:245px; padding:20px; color:var(--text-color); display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.prev { width:300px; height:520px; background:#000; border-radius:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.prev video { width:100%; height:100%; object-fit:contain; }
+form { width:380px; display:flex; flex-direction:column; gap:12px; }
+form input, form textarea, form select { padding:10px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-secondary); color:var(--text-color); }
+.btns { display:flex; gap:10px; }
+.btns button { flex:1; padding:12px; border-radius:8px; border:none; font-weight:bold; cursor:pointer; }
+.pub { background:#0095f6; color:#fff; } .bor { background:var(--bg-secondary); color:var(--text-color); border:1px solid var(--border-color) !important; }
+a { color:#0095f6; }
+</style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="wrap">
+  <div class="prev"><video id="vid" src="{{ base.url }}" controls loop muted style="filter: {{ base.filtro }}"></video></div>
+  <form method="POST" action="/reels/crear" enctype="multipart/form-data">
+    <h2>Crear Reel</h2>
+    {% if base.remix_de %}<p><i class="fa-solid fa-shuffle"></i> Remix del reel #{{ base.remix_de }}</p>{% endif %}
+    <input type="hidden" name="remix_de" value="{{ base.remix_de }}">
+    <label>Video</label>
+    <input type="file" name="archivo" accept="video/*" onchange="document.getElementById('vid').src = URL.createObjectURL(this.files[0])">
+    <input type="url" name="url" value="{{ base.url }}" placeholder="o pega la URL del video" oninput="document.getElementById('vid').src = this.value">
+    <textarea name="caption" rows="2" placeholder="Escribe una descripción...">{{ base.caption }}</textarea>
+    <label><i class="fa-solid fa-music"></i> Música y audio</label>
+    <select name="musica">
+      {% for m in musica %}<option value="{{ m }}" {{ 'selected' if m == base.musica }}>{{ m }}</option>{% endfor %}
+    </select>
+    <label><i class="fa-solid fa-wand-magic-sparkles"></i> Efectos y filtros</label>
+    <select name="filtro" onchange="document.getElementById('vid').style.filter = this.value">
+      {% for n, css in filtros.items() %}<option value="{{ css }}" {{ 'selected' if css == base.filtro }}>{{ n }}</option>{% endfor %}
+    </select>
+    <p><a href="/reels/plantillas">Ver plantillas</a> · <a href="/reels/borradores">Mis borradores</a></p>
+    <div class="btns">
+      <button class="bor" name="accion" value="borrador">Guardar borrador</button>
+      <button class="pub" name="accion" value="publicar">Compartir Reel</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

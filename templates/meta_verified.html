@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Meta Verified - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .meta-header { text-align: center; padding: 30px; background: linear-gradient(135deg, #0095f6, #833ab4); border-radius: 12px; color: white; margin-bottom: 20px; }
+        .meta-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 15px; overflow: hidden; }
+        .meta-item { padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .meta-item:hover { background: var(--bg-secondary); }
+        .meta-item:last-child { border-bottom: none; }
+        .meta-titulo { font-weight: bold; font-size: 14px; color: var(--text-color); display: block; margin-bottom: 5px; }
+        .meta-desc { font-size: 13px; color: var(--text-secondary); }
+        .seccion-titulo { font-size: 12px; font-weight: bold; color: var(--text-secondary); margin: 25px 0 5px 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-color); border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; border: 1px solid var(--border-color); }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid var(--border-color); position: relative; color: var(--text-color); }
+        .modal-body { padding: 20px; color: var(--text-color); max-height: 60vh; overflow-y: auto; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: var(--text-color); }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-secondary); color: var(--text-color); outline: none; }
+        .btn-azul { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+        .btn-rojo { background: #ed4956; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/feed" style="color:var(--text-color); text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>💎 Meta Verified</h2>
+        </div>
+
+        <div class="meta-header">
+            <i class="fa-solid fa-circle-check" style="font-size: 50px; margin-bottom: 15px; text-shadow: 0 2px 10px rgba(0,0,0,0.3);"></i>
+            <h2 style="font-size: 22px; margin-bottom: 10px;">Hazte Meta Verified</h2>
+            <p style="font-size: 14px; opacity: 0.9;">Obtén la insignia azul, protección contra suplantaciones y soporte directo.</p>
+        </div>
+
+        <h3 class="seccion-titulo">Verificación</h3>
+        <div class="meta-box">
+            <div class="meta-item" onclick="abrirModal('modal-solicitar')">
+                <div><span class="meta-titulo">Solicitar verificación</span><span class="meta-desc">Inicia el proceso para verificar tu cuenta.</span></div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-requisitos')">
+                <div><span class="meta-titulo">Insignia de verificación</span><span class="meta-desc">Obtén la insignia azul si cumples los requisitos.</span></div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-identidad')">
+                <div><span class="meta-titulo">Confirmar identidad</span><span class="meta-desc">Verifica tu identidad mediante un documento válido.</span></div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-estado')">
+                <div><span class="meta-titulo">Estado de verificación</span><span class="meta-desc">Consulta el estado de tu solicitud actual.</span></div>
+                <span style="color: #ed4956; font-weight: bold; font-size: 12px;">En revisión</span>
+            </div>
+        </div>
+
+        <h3 class="seccion-titulo">Protección y Soporte</h3>
+        <div class="meta-box">
+            <div class="meta-item" onclick="abrirModal('modal-proteccion')">
+                <div><span class="meta-titulo">Protección de cuenta</span><span class="meta-desc">Accede a funciones de protección contra suplantaciones.</span></div>
+                <i class="fa-solid fa-shield-halved" style="color:#0095f6; font-size:18px;"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-supervision')">
+                <div><span class="meta-titulo">Supervisión de identidad</span><span class="meta-desc">Ayuda a proteger tu identidad frente a cuentas falsas.</span></div>
+                <i class="fa-solid fa-user-shield" style="color:#0095f6; font-size:18px;"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-soporte')">
+                <div><span class="meta-titulo">Soporte técnico</span><span class="meta-desc">Accede a asistencia para problemas de la cuenta.</span></div>
+                <i class="fa-solid fa-headset" style="color:#0095f6; font-size:18px;"></i>
+            </div>
+        </div>
+
+        <h3 class="seccion-titulo">Suscripción</h3>
+        <div class="meta-box">
+            <div class="meta-item" onclick="abrirModal('modal-beneficios')">
+                <div><span class="meta-titulo">Beneficios exclusivos</span><span class="meta-desc">Consulta las ventajas disponibles para suscriptores.</span></div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-secondary);"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-info')">
+                <div><span class="meta-titulo">Información de suscripción</span><span class="meta-desc">Revisa los planes y precios actuales.</span></div>
+                <span style="color: #0095f6; font-weight: bold; font-size: 12px;">$11.99/mes</span>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-pago')">
+                <div><span class="meta-titulo">Métodos de pago</span><span class="meta-desc">Administra el pago de la suscripción.</span></div>
+                <i class="fa-solid fa-credit-card" style="color:var(--text-secondary); font-size:18px;"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-renovacion')">
+                <div><span class="meta-titulo">Renovación</span><span class="meta-desc">Administra la renovación de la suscripción.</span></div>
+                <i class="fa-solid fa-rotate" style="color:var(--text-secondary); font-size:18px;"></i>
+            </div>
+            <div class="meta-item" onclick="abrirModal('modal-cancelar')">
+                <div><span class="meta-titulo" style="color: #ed4956;">Cancelar suscripción</span><span class="meta-desc">Gestiona la cancelación del servicio.</span></div>
+                <i class="fa-solid fa-xmark" style="color:#ed4956; font-size:18px;"></i>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALES -->
+
+    <!-- 1. Solicitar -->
+    <div id="modal-solicitar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-solicitar')"></i> Solicitar verificación</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Para solicitar la verificación, necesitamos confirmar tu identidad.</p>
+                <button class="btn-azul" onclick="cerrarModal('modal-solicitar'); abrirModal('modal-identidad')">Comenzar proceso</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Requisitos -->
+    <div id="modal-requisitos" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-requisitos')"></i> Requisitos</div>
+            <div class="modal-body">
+                <ul style="font-size:14px; padding-left:20px; line-height:2;">
+                    <li>Ser mayor de 18 años.</li>
+                    <li>Tener una foto de perfil y biografía.</li>
+                    <li>Tener al menos 1 publicación.</li>
+                    <li>Proporcionar un documento de identidad oficial.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Identidad -->
+    <div id="modal-identidad" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-identidad')"></i> Confirmar identidad</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre completo (como en el documento)</label>
+                    <input type="text" placeholder="Tu nombre">
+                </div>
+                <div class="form-group">
+                    <label>Tipo de documento</label>
+                    <select><option>Pasaporte</option><option>DNI / Licencia</option></select>
+                </div>
+                <button class="btn-azul" onclick="alert('Documento subido. En revisión.'); cerrarModal('modal-identidad')">Subir documento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Estado -->
+    <div id="modal-estado" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-estado')"></i> Estado</div>
+            <div class="modal-body" style="text-align:center;">
+                <i class="fa-solid fa-clock" style="font-size:40px; color:#ed4956; margin-bottom:15px;"></i>
+                <h3 style="margin-bottom:10px;">En revisión</h3>
+                <p style="font-size:14px;">Nuestro equipo está revisando tu solicitud. Suele tardar hasta 48 horas.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Protección -->
+    <div id="modal-proteccion" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-proteccion')"></i> Protección</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">La supervisión de cuenta está activa. Hemos bloqueado 2 intentos de suplantación en los últimos 30 días.</p>
+                <button class="btn-azul" onclick="cerrarModal('modal-proteccion')">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Supervisión -->
+    <div id="modal-supervision" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-supervision')"></i> Supervisión</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Activa la supervisión para recibir alertas si alguien crea una cuenta haciéndose pasar por ti.</p>
+                <button class="btn-azul" onclick="cerrarModal('modal-supervision')">Activar supervisión</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Soporte -->
+    <div id="modal-soporte" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-soporte')"></i> Soporte 24/7</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Como suscriptor de Meta Verified, tienes acceso a chat de soporte prioritario.</p>
+                <button class="btn-azul" onclick="alert('Abriendo chat...'); cerrarModal('modal-soporte')">Iniciar chat de soporte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Beneficios -->
+    <div id="modal-beneficios" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-beneficios')"></i> Beneficios</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:5px;">✅ Insignia azul en tu perfil</p>
+                <p style="font-size:14px; margin-bottom:5px;">✅ Insignias en comentarios e historias</p>
+                <p style="font-size:14px; margin-bottom:5px;">✅ Protección proactiva de cuenta</p>
+                <p style="font-size:14px; margin-bottom:15px;">✅ Soporte prioritario</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Información -->
+    <div id="modal-info" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-info')"></i> Plan actual</div>
+            <div class="modal-body" style="text-align:center;">
+                <h2 style="margin-bottom:10px;">$11.99 <span style="font-size:14px; color:var(--text-secondary);">/ mes</span></h2>
+                <p style="font-size:14px;">Suscripción mensual recurrente.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Pago -->
+    <div id="modal-pago" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-pago')"></i> Método de pago</div>
+            <div class="modal-body">
+                <div style="border:1px solid var(--border-color); padding:15px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+                    <span>💳 Visa terminada en 4242</span>
+                    <i class="fa-solid fa-check" style="color:#0095f6;"></i>
+                </div>
+                <button class="btn-azul" style="margin-top:15px;" onclick="alert('Añadir nueva tarjeta...')">Añadir método de pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. Renovación -->
+    <div id="modal-renovacion" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-renovacion')"></i> Renovación</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Tu suscripción se renueva automáticamente el <strong>15 de Diciembre de 2026</strong>.</p>
+                <label class="switch">
+                    <input type="checkbox" checked> <span style="margin-left:10px;">Renovación automática activada</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12. Cancelar -->
+    <div id="modal-cancelar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-cancelar')"></i> Cancelar</div>
+            <div class="modal-body" style="text-align:center;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size:40px; color:#ed4956; margin-bottom:15px;"></i>
+                <p style="font-size:14px; margin-bottom:20px;">Si cancelas, perderás tu insignia azul y el soporte prioritario al final del período actual.</p>
+                <button class="btn-rojo" onclick="alert('Suscripción cancelada.'); cerrarModal('modal-cancelar')">Confirmar cancelación</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</div>
+</body>
+</html>

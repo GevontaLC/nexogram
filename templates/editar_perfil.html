@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Perfil - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 700px; margin-left: 245px; padding: 20px;">
+        
+        <!-- Botón para volver -->
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/perfil" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2 style="font-size:18px;">Editar perfil</h2>
+        </div>
+
+        <form action="/editar_perfil" method="POST" style="background:white; border:1px solid #dbdbdb; border-radius:12px; padding:30px;">
+            
+            <!-- Sección de Foto de Perfil -->
+            <div style="display:flex; align-items:center; gap:30px; margin-bottom:30px; padding-bottom:20px; border-bottom:1px solid #efefef;">
+                <img src="https://i.pravatar.cc/150?img=10" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                <div>
+                    <p style="font-size:16px; font-weight:bold; margin-bottom:5px;">Foto de perfil</p>
+                    <button type="button" onclick="alert('Subir nueva foto desde la galería...')" style="background:#0095f6; color:white; border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Cambiar foto</button>
+                    <button type="button" onclick="alert('Foto eliminada')" style="background:none; border:none; color:#ed4956; font-weight:bold; margin-left:10px; cursor:pointer;">Eliminar</button>
+                </div>
+            </div>
+
+            <!-- Nombre Completo -->
+            <div style="margin-bottom:20px;">
+                <label style="font-size:14px; font-weight:bold; display:block; margin-bottom:8px;">Nombre</label>
+                <input type="text" name="nombre" value="Tu Nombre Completo" style="width:100%; padding:12px; border:1px solid #dbdbdb; border-radius:8px; background:#fafafa; outline:none; font-size:14px;">
+                <p style="font-size:12px; color:#8e8e8e; margin-top:5px;">Ayuda a las personas a encontrar tu cuenta por tu nombre.</p>
+            </div>
+
+            <!-- Nombre de Usuario -->
+            <div style="margin-bottom:20px;">
+                <label style="font-size:14px; font-weight:bold; display:block; margin-bottom:8px;">Nombre de usuario</label>
+                <input type="text" name="usuario" value="{{ usuario }}" style="width:100%; padding:12px; border:1px solid #dbdbdb; border-radius:8px; background:#fafafa; outline:none; font-size:14px;">
+                <p style="font-size:12px; color:#8e8e8e; margin-top:5px;">@{{ usuario }}</p>
+            </div>
+
+            <!-- Biografía -->
+            <div style="margin-bottom:20px;">
+                <label style="font-size:14px; font-weight:bold; display:block; margin-bottom:8px;">Biografía</label>
+                <textarea name="biografia" rows="4" style="width:100%; padding:12px; border:1px solid #dbdbdb; border-radius:8px; background:#fafafa; outline:none; font-size:14px; resize:none;">Amante del código y los viajes. 🌍✨</textarea>
+                <p style="font-size:12px; color:#8e8e8e; margin-top:5px;">Puedes usar emojis. Máximo 150 caracteres.</p>
+            </div>
+
+            <!-- Enlaces -->
+            <div style="margin-bottom:20px;">
+                <label style="font-size:14px; font-weight:bold; display:block; margin-bottom:8px;">Sitio web</label>
+                <input type="url" name="web" placeholder="https://tusitio.com" style="width:100%; padding:12px; border:1px solid #dbdbdb; border-radius:8px; background:#fafafa; outline:none; font-size:14px;">
+            </div>
+
+            <!-- Datos personales -->
+            <div style="margin-bottom:30px;">
+                <label style="font-size:14px; font-weight:bold; display:block; margin-bottom:8px;">Género</label>
+                <select name="genero" style="width:100%; padding:12px; border:1px solid #dbdbdb; border-radius:8px; background:#fafafa; outline:none; font-size:14px;">
+                    <option>Prefiero no decirlo</option>
+                    <option>Femenino</option>
+                    <option>Masculino</option>
+                    <option>Personalizado</option>
+                </select>
+            </div>
+
+            <!-- Botón de guardar -->
+            <div style="text-align:center;">
+                <button type="submit" style="background:#0095f6; color:white; border:none; padding:12px 30px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer;">Enviar</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

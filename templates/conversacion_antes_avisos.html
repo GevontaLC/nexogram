@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat - Nexogram</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #fff;
+            color: #222;
+            font-family: Arial, sans-serif;
+        }
+        main {
+            max-width: 800px;
+            margin: auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 16px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        a { color: #006db6; text-decoration: none; }
+        .mensajes {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mensaje {
+            align-self: flex-start;
+            max-width: 75%;
+        }
+        .mensaje.mio { align-self: flex-end; }
+        .burbuja {
+            background: #eee;
+            padding: 10px 15px;
+            border-radius: 18px;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .mio .burbuja { background: #0095f6; color: white; }
+        small { color: #777; }
+        form {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+        }
+        button {
+            border: 0;
+            background: none;
+            color: #0095f6;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <a href="/mensajes">← Mensajes</a>
+        <strong>{{ chat.nombre }}</strong>
+        <a href="" style="margin-left:auto;">Actualizar</a>
+    </header>
+
+    <div class="mensajes" id="mensajes">
+        {% for mensaje in mensajes %}
+        <div class="mensaje {% if mensaje.autor_id == mi_id %}mio{% endif %}">
+            <div class="burbuja">{{ mensaje.texto }}</div>
+            <small>{{ mensaje.creado }} UTC</small>
+        </div>
+        {% else %}
+        <p>Aún no hay mensajes. ¡Escribe el primero!</p>
+        {% endfor %}
+    </div>
+
+    <form action="{{ url_for('enviar_mensaje', chat_id=chat.id) }}" method="POST">
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="text" name="texto" maxlength="4000"
+               placeholder="Escribe un mensaje o emoji..." required>
+        <button type="submit">Enviar</button>
+    </form>
+</main>
+
+<script>
+    const area = document.getElementById('mensajes');
+    area.scrollTop = area.scrollHeight;
+</script>
+</body>
+</html>

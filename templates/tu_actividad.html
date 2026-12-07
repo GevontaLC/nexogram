@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tu actividad - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .act-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .act-item { padding: 15px; border-bottom: 1px solid #dbdbdb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .act-item:hover { background: #fafafa; }
+        .act-item:last-child { border-bottom: none; }
+        .act-titulo { font-weight: bold; font-size: 14px; color: #262626; display: flex; align-items: center; gap: 10px; }
+        .act-desc { font-size: 13px; color: #8e8e8e; margin-left: 30px;}
+        .act-valor { font-size: 14px; color: #0095f6; font-weight: bold; }
+
+        .seccion-titulo { font-size: 14px; font-weight: bold; color: #8e8e8e; margin: 25px 0 10px 5px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Tu actividad</h2>
+        </div>
+
+        <!-- INTERACCIONES -->
+        <h3 class="seccion-titulo">Interacciones</h3>
+        <div class="act-box">
+            <div class="act-item" onclick="window.location.href='/actividad/me_gusta'">
+                <div>
+                    <span class="act-titulo"><span style="color:#ed4956;">❤️</span> Me gusta</span>
+                    <span class="act-desc">Publicaciones a las que les has dado like.</span>
+                </div>
+                <span class="act-valor">45 <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <div class="act-item" onclick="window.location.href='/actividad/comentarios'">
+                <div>
+                    <span class="act-titulo"><span style="color:#0095f6;">💬</span> Comentarios</span>
+                    <span class="act-desc">Tus comentarios y respuestas.</span>
+                </div>
+                <span class="act-valor">12 <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <div class="act-item" onclick="window.location.href='/actividad/etiquetas'">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">🏷️</span> Etiquetas</span>
+                    <span class="act-desc">Publicaciones y fotos donde te etiquetaron.</span>
+                </div>
+                <span class="act-valor">3 <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+            
+            <div class="act-item" onclick="window.location.href='/actividad/respuestas_historias'">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">↩️</span> Respuestas a historias</span>
+                    <span class="act-desc">Historial de respuestas que enviaste.</span>
+                </div>
+                <span class="act-valor">8 <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <h3 class="seccion-titulo">Historial</h3>
+        <div class="act-box">
+            <div class="act-item" onclick="window.location.href='/actividad/busquedas'">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">🔍</span> Historial de búsquedas</span>
+                    <span class="act-desc">Términos que has buscado recientemente.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+        </div>
+
+        <!-- ARCHIVOS -->
+        <h3 class="seccion-titulo">Archivos</h3>
+        <div class="act-box">
+            <div class="act-item" onclick="window.location.href='/actividad/archivadas'">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">📁</span> Publicaciones archivadas</span>
+                    <span class="act-desc">Publicaciones que ya no están en tu perfil.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+            
+            <div class="act-item" onclick="window.location.href='/actividad/fotos_videos'">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">🖼️</span> Fotos y videos compartidos</span>
+                    <span class="act-desc">Contenido que has enviado por mensaje.</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+        </div>
+
+        <!-- TIEMPO -->
+        <h3 class="seccion-titulo">Gestión del tiempo</h3>
+        <div class="act-box">
+            <div class="act-item" onclick="alert('Tu tiempo de uso hoy: 1h 45m.')">
+                <div>
+                    <span class="act-titulo"><span style="color:#8e8e8e;">⏱️</span> Tiempo de uso</span>
+                    <span class="act-desc">Consulta cuánto tiempo pasas en la app.</span>
+                </div>
+                <span class="act-valor">Ver <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>

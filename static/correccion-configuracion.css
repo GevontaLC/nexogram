@@ -1,0 +1,45 @@
+/* Texto visible en los cuadros blancos */
+.cc-box,
+.priv-box,
+.notif-box {
+    color: #262626 !important;
+}
+
+.cc-box :is(span, p, strong, a),
+.priv-box :is(span, p, strong, a),
+.notif-box :is(span, p, strong, a) {
+    color: #262626 !important;
+}
+
+/* Descripciones en gris oscuro */
+.cc-desc,
+.priv-desc,
+.notif-desc {
+    color: #555 !important;
+}
+
+/* Valores de privacidad en azul */
+.priv-valor {
+    color: #006db6 !important;
+}
+
+/* Ventanas emergentes legibles */
+.modal-box {
+    background: #fff !important;
+    color: #262626 !important;
+    border: 1px solid #ddd !important;
+}
+
+.modal-box :is(h1, h2, h3, p, span, strong, label, a) {
+    color: #262626 !important;
+}
+
+.modal-box input:not([type="checkbox"]) {
+    background: #f5f5f5 !important;
+    color: #262626 !important;
+    border: 1px solid #bbb !important;
+}
+
+.modal-box input::placeholder {
+    color: #666 !important;
+}

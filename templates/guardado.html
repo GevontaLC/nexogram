@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Guardado - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .guardado-tabs { display: flex; justify-content: center; gap: 40px; border-bottom: 1px solid #dbdbdb; margin-bottom: 20px; margin-top: 20px; }
+        .guardado-tab { text-decoration: none; color: #8e8e8e; font-weight: bold; font-size: 14px; padding-bottom: 10px; cursor: pointer; }
+        .guardado-tab.active { color: #262626; border-bottom: 1px solid #262626; }
+
+        .grid-guardado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-item { position: relative; aspect-ratio: 1/1; overflow: hidden; border-radius: 4px; cursor: pointer; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #dbdbdb; position: relative; }
+        .modal-body { padding: 20px; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: #262626; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #262626; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 5px; background: #fafafa; outline: none; }
+        .btn-azul { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 935px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Guardado</h2>
+        </div>
+
+        <p style="color: #8e8e8e; font-size: 14px;">Solo tú puedes ver lo que guardas.</p>
+
+        <!-- PESTAÑAS -->
+        <div class="guardado-tabs">
+            <div class="guardado-tab active" onclick="mostrarTab('todas', this)">Todas las publicaciones</div>
+            <div class="guardado-tab" onclick="mostrarTab('colecciones', this)">Colecciones</div>
+        </div>
+
+        <!-- CONTENIDO: TODAS LAS PUBLICACIONES -->
+        <div id="tab-todas" style="display: block;">
+            <div class="grid-guardado">
+                <div class="grid-item"><img src="https://picsum.photos/seed/g1/300/300"></div>
+                <div class="grid-item"><img src="https://picsum.photos/seed/g2/300/300"></div>
+                <div class="grid-item"><img src="https://picsum.photos/seed/g3/300/300"></div>
+                <div class="grid-item"><img src="https://picsum.photos/seed/g4/300/300"></div>
+                <div class="grid-item"><img src="https://picsum.photos/seed/g5/300/300"></div>
+                <div class="grid-item"><img src="https://picsum.photos/seed/g6/300/300"></div>
+            </div>
+        </div>
+
+        <!-- CONTENIDO: COLECCIONES (OCULTO AL INICIO) -->
+        <div id="tab-colecciones" style="display: none;">
+            <!-- Botón para crear colección -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                <button onclick="abrirModal('modal-coleccion')" style="background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                    + Crear nueva colección
+                </button>
+            </div>
+            
+            <!-- Lista de Colecciones creadas -->
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <!-- Colección 1 -->
+                <div style="width: 200px; cursor: pointer;" onclick="window.location.href='/coleccion/Inspiración'">
+                    <img src="https://picsum.photos/seed/c1/200/200" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid #dbdbdb;">
+                    <p style="font-weight: bold; margin-top: 10px; font-size: 14px;">Inspiración</p>
+                    <p style="font-size: 12px; color: #8e8e8e;">3 elementos</p>
+                </div>
+                <!-- Colección 2 -->
+                <div style="width: 200px; cursor: pointer;" onclick="window.location.href='/coleccion/Viajes'">
+                    <img src="https://picsum.photos/seed/c2/200/200" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px; border: 1px solid #dbdbdb;">
+                    <p style="font-weight: bold; margin-top: 10px; font-size: 14px;">Viajes ✈️</p>
+                    <p style="font-size: 12px; color: #8e8e8e;">12 elementos</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: CREAR COLECCIÓN -->
+    <div id="modal-coleccion" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-coleccion')"></i> Nueva colección</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre de la colección</label>
+                    <input type="text" placeholder="Ej: Comida, Viajes, Amigos..." id="nombre-coleccion">
+                </div>
+                <button type="button" class="btn-azul" onclick="crearColeccion()">Crear</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para cambiar entre pestañas
+        function mostrarTab(tab, element) {
+            // Ocultar todos los contenidos
+            document.getElementById('tab-todas').style.display = 'none';
+            document.getElementById('tab-colecciones').style.display = 'none';
+            
+            // Quitar la clase 'active' a todas las pestañas
+            document.querySelectorAll('.guardado-tab').forEach(t => t.classList.remove('active'));
+
+            // Mostrar el contenido seleccionado
+            document.getElementById('tab-' + tab).style.display = 'block';
+            // Activar la pestaña clickeada
+            element.classList.add('active');
+        }
+
+        // Modales
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Lógica simple para crear colección
+        function crearColeccion() {
+            let nombre = document.getElementById('nombre-coleccion').value;
+            if(nombre) {
+                alert("¡Colección '" + nombre + "' creada con éxito!");
+                cerrarModal('modal-coleccion');
+                document.getElementById('nombre-coleccion').value = ''; // Limpiar input
+            } else {
+                alert("Por favor, escribe un nombre para la colección.");
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

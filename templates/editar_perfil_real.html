@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar perfil - Nexogram</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        main {
+            width: min(500px, 100%);
+            margin: 30px auto;
+            padding: 20px;
+        }
+        a { color: #8ccfff; }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #151515;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        input, textarea {
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+        }
+        button {
+            background: #0095f6;
+            color: white;
+            border: 0;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .aviso { color: #ccc; font-size: 14px; }
+        .mensaje {
+            background: #203820;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a href="/perfil">← Volver a mi perfil</a>
+    <h1>Editar perfil</h1>
+
+    <p class="aviso">
+        El nombre es público. Tu correo no se mostrará como nombre
+        de tus publicaciones.
+    </p>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% for mensaje in mensajes %}
+            <p class="mensaje">{{ mensaje }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/editar_perfil" method="POST">
+        <input type="hidden" name="token_seguridad"
+               value="{{ token_seguridad_formulario() }}">
+
+        <label for="nombre">Nombre público</label>
+        <input id="nombre" name="nombre" type="text"
+               value="{{ datos.nombre }}" maxlength="50" required>
+
+        <label for="biografia">Biografía</label>
+        <textarea id="biografia" name="biografia"
+                  rows="4" maxlength="150">{{ datos.biografia }}</textarea>
+
+        <button type="submit">Guardar perfil</button>
+    </form>
+
+    <p class="aviso">
+        La foto de perfil personalizada estará disponible más adelante.
+    </p>
+</main>
+</body>
+</html>

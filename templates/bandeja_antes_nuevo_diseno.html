@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mensajes - Nexogram</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        main { max-width: 700px; margin: 30px auto; padding: 20px; }
+        a { color: #8ccfff; text-decoration: none; }
+        .aviso { color: #bbb; font-size: 14px; }
+        .caja {
+            background: #151515;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+        select, button {
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        select {
+            max-width: 100%;
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+        }
+        button {
+            background: #0095f6;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+        .chat {
+            display: block;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+        .chat span { display: block; color: #aaa; margin-top: 5px; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="/feed">← Volver a Inicio</a>
+    <h1>Mensajes</h1>
+    <p class="aviso">Prueba local entre cuentas registradas en Nexogram.</p>
+
+    <section class="caja">
+        <h2>Iniciar conversación</h2>
+
+        {% if contactos %}
+        <form action="{{ url_for('nuevo_chat_real') }}" method="POST">
+            <input type="hidden" name="token" value="{{ token }}">
+            <label for="contacto">Elige una cuenta:</label>
+            <select id="contacto" name="contacto_id" required>
+                {% for contacto in contactos %}
+                <option value="{{ contacto.id }}">
+                    {{ contacto.nombre }} · cuenta {{ contacto.id }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Abrir chat</button>
+        </form>
+        {% else %}
+        <p>No hay otras cuentas registradas todavía.</p>
+        {% endif %}
+    </section>
+
+    <section class="caja">
+        <h2>Conversaciones</h2>
+        {% for chat in chats %}
+        <a class="chat" href="{{ url_for('chat', chat_id=chat.id) }}">
+            <strong>{{ chat.nombre }}</strong>
+            <span>{{ chat.ultimo or 'Conversación nueva' }}</span>
+        </a>
+        {% else %}
+        <p>Todavía no tienes conversaciones reales.</p>
+        {% endfor %}
+    </section>
+</main>
+<script defer src="{{ url_for('static', filename='avisos-mensajes.js') }}"></script>
+</body>
+</html>

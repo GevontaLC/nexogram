@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Preferencias de contenido - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .pref-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .pref-item { padding: 15px; border-bottom: 1px solid #dbdbdb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .pref-item:hover { background: #fafafa; }
+        .pref-item:last-child { border-bottom: none; }
+        .pref-titulo { font-weight: bold; font-size: 14px; color: #262626; display: block; margin-bottom: 5px; }
+        .pref-desc { font-size: 13px; color: #8e8e8e; }
+        .pref-valor { font-size: 14px; color: #0095f6; font-weight: bold; }
+        
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #0095f6; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; display: flex; flex-direction: column; max-height: 80vh; }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #dbdbdb; position: relative; }
+        .modal-body { padding: 20px; overflow-y: auto; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: #262626; }
+        
+        .opcion-check { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #efefef; cursor: pointer; font-size: 14px; color: #262626;}
+        .opcion-check:hover { background: #fafafa; }
+        .opcion-check.selected { font-weight: bold; }
+        
+        /* Buscador de idiomas */
+        .buscador-idioma { width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 8px; margin-bottom: 10px; outline: none; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        <h2 style="margin-bottom: 10px;">Preferencias de contenido</h2>
+        <p style="color: #8e8e8e; font-size: 14px; margin-bottom: 20px;">Administra cómo quieres que aparezca el contenido en tu cuenta.</p>
+
+        <div class="pref-box">
+            <!-- Contenido Sensible -->
+            <div class="pref-item" onclick="abrirModal('modal-sensible')">
+                <div>
+                    <span class="pref-titulo">Contenido sensible</span>
+                    <span class="pref-desc">Controla si quieres ver contenido sensible.</span>
+                </div>
+                <span class="pref-valor" id="txt-sensible">Ocultar <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <!-- Idioma -->
+            <div class="pref-item" onclick="abrirModal('modal-idioma')">
+                <div>
+                    <span class="pref-titulo">Idioma</span>
+                    <span class="pref-desc">El idioma que usas en la aplicación.</span>
+                </div>
+                <span class="pref-valor" id="txt-idioma">Español <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <!-- Filtros de palabras -->
+            <div class="pref-item" onclick="abrirModal('modal-filtros')">
+                <div>
+                    <span class="pref-titulo">Filtros de palabras</span>
+                    <span class="pref-desc">Oculta comentarios con palabras específicas.</span>
+                </div>
+                <span class="pref-valor">Administrar <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <!-- Mostrar etiquetas -->
+            <div class="pref-item">
+                <div>
+                    <span class="pref-titulo">Mostrar etiquetas</span>
+                    <span class="pref-desc">Permite que las personas te etiqueten.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert(this.checked ? 'Etiquetas permitidas' : 'Etiquetas bloqueadas')">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Recomendaciones -->
+            <div class="pref-item">
+                <div>
+                    <span class="pref-titulo">Recomendaciones personalizadas</span>
+                    <span class="pref-desc">Usar tu actividad para recomendarte contenido.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert(this.checked ? 'Recomendaciones activadas' : 'Recomendaciones desactivadas')">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <!-- Estado de la cuenta -->
+            <div class="pref-item" onclick="abrirModal('modal-cuenta')">
+                <div>
+                    <span class="pref-titulo">Estado de la cuenta</span>
+                    <span class="pref-desc">Tu cuenta actualmente es pública.</span>
+                </div>
+                <span class="pref-valor" id="txt-cuenta">Pública <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+        </div>
+
+        <a href="/configuracion" style="display:block; margin-top:20px; color:#0095f6; text-decoration:none; font-weight:bold;">⬅ Volver a Configuración</a>
+    </main>
+
+    <!-- MODAL: CONTENIDO SENSIBLE -->
+    <div id="modal-sensible" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-sensible')"></i> Contenido sensible</div>
+            <div class="modal-body">
+                <div class="opcion-check selected" onclick="seleccionar('sensible', 'Ocultar', 'modal-sensible', this)"><span>Ocultar</span> <i class="fa-solid fa-check" style="color:#0095f6;"></i></div>
+                <div class="opcion-check" onclick="seleccionar('sensible', 'Estándar', 'modal-sensible', this)"><span>Estándar</span></div>
+                <div class="opcion-check" onclick="seleccionar('sensible', 'Ver más', 'modal-sensible', this)"><span>Ver más</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IDIOMA (AMPLIADO) -->
+    <div id="modal-idioma" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-idioma')"></i> Idioma</div>
+            <div class="modal-body" style="padding-top: 10px;">
+                <!-- Buscador de idiomas -->
+                <input type="text" class="buscador-idioma" placeholder="Buscar idioma..." onkeyup="filtrarIdiomas(this.value)">
+                
+                <div id="lista-idiomas">
+                    <div class="opcion-check selected" onclick="seleccionar('idioma', 'Español', 'modal-idioma', this)"><span>Español</span> <i class="fa-solid fa-check" style="color:#0095f6;"></i></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Inglés', 'modal-idioma', this)"><span>Inglés</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Portugués', 'modal-idioma', this)"><span>Portugués</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Francés', 'modal-idioma', this)"><span>Francés</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Alemán', 'modal-idioma', this)"><span>Alemán</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Italiano', 'modal-idioma', this)"><span>Italiano</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Japonés', 'modal-idioma', this)"><span>Japonés</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Coreano', 'modal-idioma', this)"><span>Coreano</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Chino simplificado', 'modal-idioma', this)"><span>Chino simplificado</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Chino tradicional', 'modal-idioma', this)"><span>Chino tradicional</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Ruso', 'modal-idioma', this)"><span>Ruso</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Árabe', 'modal-idioma', this)"><span>Árabe</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Hindi', 'modal-idioma', this)"><span>Hindi</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Bengalí', 'modal-idioma', this)"><span>Bengalí</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Indonesio', 'modal-idioma', this)"><span>Indonesio</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Turco', 'modal-idioma', this)"><span>Turco</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Vietnamita', 'modal-idioma', this)"><span>Vietnamita</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Tailandés', 'modal-idioma', this)"><span>Tailandés</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Polaco', 'modal-idioma', this)"><span>Polaco</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Neerlandés', 'modal-idioma', this)"><span>Neerlandés</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Sueco', 'modal-idioma', this)"><span>Sueco</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Griego', 'modal-idioma', this)"><span>Griego</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Hebreo', 'modal-idioma', this)"><span>Hebreo</span></div>
+                    <div class="opcion-check" onclick="seleccionar('idioma', 'Finlandés', 'modal-idioma', this)"><span>Finlandés</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FILTROS DE PALABRAS -->
+    <div id="modal-filtros" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-filtros')"></i> Filtros de palabras</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Oculta automáticamente los comentarios que contengan estas palabras:</p>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" placeholder="Añadir palabra..." style="flex:1; padding:10px; border:1px solid #dbdbdb; border-radius:5px; outline:none;">
+                    <button style="background:#0095f6; color:white; border:none; padding:10px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Añadir</button>
+                </div>
+                <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:8px;">
+                    <span style="background:#efefef; padding:5px 10px; border-radius:15px; font-size:12px;">insulto <i class="fa-solid fa-xmark" style="cursor:pointer; color:red;"></i></span>
+                    <span style="background:#efefef; padding:5px 10px; border-radius:15px; font-size:12px;">spam <i class="fa-solid fa-xmark" style="cursor:pointer; color:red;"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ESTADO DE LA CUENTA -->
+    <div id="modal-cuenta" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-cuenta')"></i> Estado de la cuenta</div>
+            <div class="modal-body">
+                <div class="opcion-check selected" onclick="seleccionar('cuenta', 'Pública', 'modal-cuenta', this)"><span>Pública (Cualquiera puede ver)</span> <i class="fa-solid fa-check" style="color:#0095f6;"></i></div>
+                <div class="opcion-check" onclick="seleccionar('cuenta', 'Privada', 'modal-cuenta', this)"><span>Privada (Solo seguidores)</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function seleccionar(tipo, valor, modalId, element) {
+            // Cambiamos el texto en la pantalla principal
+            document.getElementById('txt-' + tipo).innerHTML = valor + ' <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i>';
+            
+            // Quitamos la clase "selected" y el check a todos los elementos del modal
+            let opciones = element.parentElement.querySelectorAll('.opcion-check');
+            opciones.forEach(op => {
+                op.classList.remove('selected');
+                let icono = op.querySelector('.fa-check');
+                if(icono) icono.remove();
+            });
+
+            // Añadimos la clase "selected" y el icono de check al que hemos hecho clic
+            element.classList.add('selected');
+            element.innerHTML += ' <i class="fa-solid fa-check" style="color:#0095f6;"></i>';
+            
+            // Cerramos el modal
+            cerrarModal(modalId);
+        }
+
+        // Función para buscar dentro de los idiomas
+        function filtrarIdiomas(texto) {
+            let filtro = texto.toLowerCase();
+            let opciones = document.querySelectorAll('#lista-idiomas .opcion-check');
+            
+            opciones.forEach(op => {
+                let idioma = op.querySelector('span').textContent.toLowerCase();
+                if (idioma.includes(filtro)) {
+                    op.style.display = 'flex';
+                } else {
+                    op.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</div>
+</body>
+</html>

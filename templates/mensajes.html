@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mensajes - Nexogram</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #000;
+            --bg-secondary: #1a1a1a;
+            --text-color: #f5f5f5;
+            --border-color: #262626;
+        }
+
+        #app-frame .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bandeja {
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            display: flex;
+            color: white;
+            background: #000;
+        }
+
+        .lista-chats {
+            width: 360px;
+            max-width: 100%;
+            border-right: 1px solid #262626;
+            padding: 24px 16px;
+        }
+
+        .lista-chats h1 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .buscar-chats {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 22px;
+        }
+
+        .titulo-chats {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .chat-enlace {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .chat-enlace:hover {
+            background: #1a1a1a;
+        }
+
+        .chat-enlace img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-texto {
+            min-width: 0;
+        }
+
+        .chat-texto strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .chat-texto p {
+            margin-top: 5px;
+            color: #aaa !important;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sin-resultados {
+            display: none;
+            color: #aaa !important;
+            padding: 12px 8px;
+        }
+
+        .bienvenida-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .bienvenida-chat i {
+            font-size: 60px;
+        }
+
+        .bienvenida-chat p {
+            color: #aaa !important;
+        }
+
+        @media (max-width: 700px) {
+            .lista-chats {
+                width: 100%;
+                border-right: 0;
+            }
+
+            .bienvenida-chat {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+
+    <main class="bandeja">
+        <section class="lista-chats">
+            <h1>{{ usuario }}</h1>
+
+            <input
+                id="buscar-chat"
+                class="buscar-chats"
+                type="search"
+                placeholder="Buscar conversaciones..."
+                aria-label="Buscar conversaciones"
+            >
+
+            <h2 class="titulo-chats">Mensajes</h2>
+
+            <div id="conversaciones">
+                {% for c in conversaciones %}
+                <a class="chat-enlace"
+                   href="{{ url_for('chat', chat_id=c.id) }}"
+                   data-nombre="{{ c.usuario }}">
+                    <img src="{{ c.foto }}" alt="">
+                    <div class="chat-texto">
+                        <strong>{{ c.usuario }}</strong>
+                        <p>{{ c.ultimo_mensaje }} · {{ c.hora }}</p>
+                    </div>
+                </a>
+                {% else %}
+                <p>No hay conversaciones todavía.</p>
+                {% endfor %}
+            </div>
+
+            <p id="sin-resultados" class="sin-resultados">
+                No se encontraron conversaciones.
+            </p>
+        </section>
+
+        <section class="bienvenida-chat">
+            <i class="fa-regular fa-paper-plane"></i>
+            <h2>Tus mensajes</h2>
+            <p>Selecciona una conversación para verla.</p>
+        </section>
+    </main>
+</div>
+
+<script>
+    const buscador = document.getElementById('buscar-chat');
+    const chats = document.querySelectorAll('.chat-enlace');
+    const aviso = document.getElementById('sin-resultados');
+
+    buscador.addEventListener('input', function () {
+        const texto = buscador.value.trim().toLowerCase();
+        let encontrados = 0;
+
+        chats.forEach(function (chat) {
+            const nombre = chat.dataset.nombre.toLowerCase();
+            const coincide = nombre.includes(texto);
+            chat.style.display = coincide ? 'flex' : 'none';
+
+            if (coincide) encontrados++;
+        });
+
+        aviso.style.display = encontrados === 0 && texto ? 'block' : 'none';
+    });
+</script>
+</body>
+</html>

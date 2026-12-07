@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear publicación - Nexogram</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: min(500px, 100%);
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        a { color: #8ccfff; }
+
+        h1 { font-size: 24px; }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #151515;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input, textarea {
+            background: #222;
+            color: #fff;
+            border: 1px solid #555;
+        }
+
+        button {
+            background: #0095f6;
+            color: white;
+            border: 0;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .aviso { color: #ccc; font-size: 14px; }
+
+        .error {
+            color: #ffb3b3;
+            background: #401818;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        #vista {
+            display: none;
+            max-width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <a href="/feed">← Volver a Inicio</a>
+    <h1>Crear publicación</h1>
+    <p class="aviso">Selecciona una foto JPG, PNG o WEBP de hasta 5 MB.</p>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% for mensaje in mensajes %}
+            <p class="error">{{ mensaje }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/crear" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="token_seguridad"
+               value="{{ token_seguridad_formulario() }}">
+
+        <label for="foto">Foto</label>
+        <input id="foto" name="foto" type="file"
+               accept="image/jpeg,image/png,image/webp" required>
+
+        <img id="vista" alt="Vista previa de la foto">
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion"
+                  rows="4" maxlength="2000"
+                  placeholder="Escribe algo sobre tu foto..."></textarea>
+
+        <label for="musica">Música opcional (MP3, máximo 8 MB)</label>
+        <input id="musica" name="musica" type="file" accept=".mp3,audio/mpeg">
+        <button type="submit">Publicar foto</button>
+    </form>
+</main>
+
+<script>
+    const foto = document.getElementById('foto');
+    const vista = document.getElementById('vista');
+    let urlAnterior = null;
+
+    foto.addEventListener('change', function () {
+        if (urlAnterior) URL.revokeObjectURL(urlAnterior);
+
+        if (foto.files.length) {
+            urlAnterior = URL.createObjectURL(foto.files[0]);
+            vista.src = urlAnterior;
+            vista.style.display = 'block';
+        } else {
+            vista.removeAttribute('src');
+            vista.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

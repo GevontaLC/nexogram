@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+<div id="app-frame">
+    <div class="login-wrapper">
+        <div class="login-box">
+            <h1 class="login-logo">Nexogram</h1>
+            <p style="color: #8e8e8e; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 15px;">Regístrate para ver fotos y videos de tus amigos.</p>
+            <form action="/registro" method="POST">
+        <input type="hidden" name="token_seguridad"
+               value="{{ token_seguridad_formulario() }}">
+
+                <input type="email" name="email" placeholder="Correo electrónico" required>
+                <input type="password" name="password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-login">Registrarse</button>
+            </form>
+        </div>
+        <div class="signup-box">¿Tienes una cuenta? <a href="/">Inicia sesión</a></div>
+    </div>
+</div>
+</body>
+</html>

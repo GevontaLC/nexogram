@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Borradores</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.wrap { margin-left:245px; padding:20px; color:var(--text-color); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:15px; margin-top:15px; }
+.card { background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:10px; padding:10px; }
+.card video { width:100%; height:240px; object-fit:contain; background:#000; border-radius:8px; }
+.card button { margin-top:8px; padding:7px 12px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
+</style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="wrap">
+  <h2>Borradores</h2><a href="/reels/" style="color:#0095f6;">← Volver a Reels</a>
+  <div class="grid">
+  {% for r in reels %}
+    <div class="card">
+      <video src="{{ r.url }}" controls muted style="filter: {{ r.filtro or 'none' }}"></video>
+      <p style="font-size:13px;">{{ r.caption }}</p>
+      <form method="POST" action="/reels/{{ r.id }}/publicar" style="display:inline;"><button style="background:#0095f6;color:#fff;">Publicar</button></form>
+      <form method="POST" action="/reels/{{ r.id }}/eliminar" style="display:inline;"><button style="background:#ed4956;color:#fff;">Eliminar</button></form>
+    </div>
+  {% else %}
+    <p>No tienes borradores.</p>
+  {% endfor %}
+  </div>
+</div>
+</body>
+</html>

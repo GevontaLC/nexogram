@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Privacidad - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .priv-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .priv-item { padding: 15px; border-bottom: 1px solid #dbdbdb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .priv-item:hover { background: #fafafa; }
+        .priv-item:last-child { border-bottom: none; }
+        .priv-titulo { font-weight: bold; font-size: 14px; color: #262626; display: block; margin-bottom: 5px; }
+        .priv-desc { font-size: 13px; color: #8e8e8e; }
+        .priv-valor { font-size: 14px; color: #0095f6; font-weight: bold; }
+
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #0095f6; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #dbdbdb; position: relative; }
+        .modal-body { padding: 20px; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: #262626; }
+        
+        .opcion-check { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #efefef; cursor: pointer; font-size: 14px; color: #262626;}
+        .opcion-check:hover { background: #fafafa; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='correccion-configuracion.css') }}">
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Privacidad</h2>
+        </div>
+
+        <div class="priv-box">
+            <!-- Cuenta privada -->
+            <div class="priv-item">
+                <div>
+                    <span class="priv-titulo">Cuenta privada</span>
+                    <span class="priv-desc">Cuando tu cuenta es privada, solo tus seguidores pueden ver lo que compartes.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert(this.checked ? 'Tu cuenta ahora es PRIVADA.' : 'Tu cuenta ahora es PÚBLICA.')">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Quién puede ver tu actividad -->
+            <div class="priv-item" onclick="abrirModal('modal-actividad')">
+                <div>
+                    <span class="priv-titulo">Quién puede ver tu actividad</span>
+                    <span class="priv-desc">Elige quién puede ver tus Me gusta y comentarios.</span>
+                </div>
+                <span class="priv-valor" id="txt-actividad">Todos <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+
+            <!-- Comentarios -->
+            <div class="priv-item" onclick="abrirModal('modal-comentarios')">
+                <div>
+                    <span class="priv-titulo">Comentarios</span>
+                    <span class="priv-desc">Elige quién puede comentar en tus publicaciones.</span>
+                </div>
+                <span class="priv-valor" id="txt-comentarios">Permitir a todos <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+            
+            <!-- Etiquetas -->
+            <div class="priv-item" onclick="abrirModal('modal-etiquetas')">
+                <div>
+                    <span class="priv-titulo">Publicaciones etiquetadas</span>
+                    <span class="priv-desc">Elige quién puede etiquetarte en fotos y videos.</span>
+                </div>
+                <span class="priv-valor" id="txt-etiquetas">Cualquiera <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: QUIÉN PUEDE VER ACTIVIDAD -->
+    <div id="modal-actividad" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-actividad')"></i> Ver actividad</div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="seleccionar('actividad', 'Todos', 'modal-actividad')"><span>Todos</span></div>
+                <div class="opcion-check" onclick="seleccionar('actividad', 'Seguidores', 'modal-actividad')"><span>Solo seguidores</span></div>
+                <div class="opcion-check" onclick="seleccionar('actividad', 'Amigos cercanos', 'modal-actividad')"><span>Amigos cercanos</span></div>
+                <div class="opcion-check" onclick="seleccionar('actividad', 'Solo yo', 'modal-actividad')"><span>Solo yo</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: COMENTARIOS -->
+    <div id="modal-comentarios" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-comentarios')"></i> Comentarios</div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="seleccionar('comentarios', 'Permitir a todos', 'modal-comentarios')"><span>Permitir a todos</span></div>
+                <div class="opcion-check" onclick="seleccionar('comentarios', 'Solo seguidores', 'modal-comentarios')"><span>Solo seguidores</span></div>
+                <div class="opcion-check" onclick="seleccionar('comentarios', 'Personas que sigo', 'modal-comentarios')"><span>Personas que sigo</span></div>
+                <div class="opcion-check" onclick="seleccionar('comentarios', 'Desactivar comentarios', 'modal-comentarios')"><span>Desactivar comentarios</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ETIQUETAS -->
+    <div id="modal-etiquetas" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-etiquetas')"></i> Etiquetas</div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="seleccionar('etiquetas', 'Cualquiera', 'modal-etiquetas')"><span>Cualquiera</span></div>
+                <div class="opcion-check" onclick="seleccionar('etiquetas', 'Solo seguidores', 'modal-etiquetas')"><span>Solo seguidores</span></div>
+                <div class="opcion-check" onclick="seleccionar('etiquetas', 'Nadie', 'modal-etiquetas')"><span>Nadie</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function seleccionar(tipo, valor, modalId) {
+            // Cambiamos el texto en la pantalla principal
+            document.getElementById('txt-' + tipo).innerHTML = valor + ' <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i>';
+            // Cerramos el modal
+            cerrarModal(modalId);
+        }
+    </script>
+</div>
+</body>
+</html>

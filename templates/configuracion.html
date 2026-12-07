@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Configuración - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style> /* CORRECCION TEXTO CONFIGURACION */
+        .feed-main a { color: #262626 !important; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        <h2>⚙️ Configuración</h2>
+        <div style="background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden;">
+            <!-- BOTÓN PARA IR AL PERFIL -->
+            <a href="/perfil" style="display:block; padding:15px; text-decoration:none; color:#262626; border-bottom:1px solid #dbdbdb; font-weight:bold;">Ver mi perfil</a>
+            
+            <a href="/centro_cuentas" style="display:block; padding:15px; text-decoration:none; color:#262626; border-bottom:1px solid #dbdbdb;">Centro de cuentas</a>
+            <a href="/seguridad" style="display:block; padding:15px; text-decoration:none; color:#262626; border-bottom:1px solid #dbdbdb;">Contraseña y seguridad</a>
+            <a href="/privacidad" style="display:block; padding:15px; text-decoration:none; color:#262626; border-bottom:1px solid #dbdbdb;">Privacidad</a>
+            <a href="/notificaciones_config" style="display:block; padding:15px; text-decoration:none; color:#262626; border-bottom:1px solid #dbdbdb;">Notificaciones</a>
+            <a href="/preferencias" style="display:block; padding:15px; text-decoration:none; color:#262626;">Preferencias de contenido</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

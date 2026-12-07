@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Publicación - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .crear-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; max-width: 1000px; margin: 20px auto; display: flex; flex-direction: column; height: 90vh; overflow: hidden; }
+        .crear-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 16px; display: flex; justify-content: space-between; align-items: center; color: var(--text-color); }
+        .crear-body { display: flex; flex: 1; overflow: hidden; }
+        
+        .crear-izq { flex: 1; background: var(--bg-secondary); display: flex; justify-content: center; align-items: center; border-right: 1px solid var(--border-color); position: relative; overflow: hidden; flex-direction: column; }
+        .imagen-preview { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        .crear-der { width: 400px; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        
+        /* Selector de Tipo (Foto / Video) */
+        .tipo-selector { display: flex; background: var(--bg-secondary); border-radius: 8px; padding: 5px; margin-bottom: 15px; }
+        .tipo-btn { flex: 1; padding: 8px; text-align: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; color: var(--text-secondary); transition: all 0.2s;}
+        .tipo-btn.active { background: var(--bg-color); color: var(--text-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+        .toolbar { display: flex; gap: 20px; font-size: 24px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 5px; }
+        .toolbar i { cursor: pointer; transition: color 0.2s; }
+        .toolbar i:hover, .toolbar i.active { color: #0095f6; }
+        
+        .panel-herramienta { display: none; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        
+        /* Botones del editor */
+        .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .btn-editor { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); padding: 10px; border-radius: 6px; font-size: 12px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px; transition: background 0.2s;}
+        .btn-editor:hover { background: var(--border-color); }
+        .btn-editor i { color: #0095f6; width: 16px; text-align: center;}
+        
+        .slider-group { margin-bottom: 10px; }
+        .slider-group label { font-size: 12px; font-weight: bold; color: var(--text-color); display: block; margin-bottom: 5px; }
+        .slider-group input[type="range"] { width: 100%; accent-color: #0095f6; }
+        
+        /* Música */
+        .musica-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid var(--border-color); background: var(--bg-color); }
+        .musica-item .info { flex: 1; color: var(--text-color); }
+        .musica-item .info strong { display: block; font-size: 13px; }
+        .musica-item .info p { font-size: 11px; color: var(--text-secondary); }
+        .musica-opciones { display: flex; gap: 8px; }
+        .musica-opciones button { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 10px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold;}
+        .btn-add { background: #0095f6 !important; color: white !important; border: none !important; }
+
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px;}
+        .form-group input, .form-group textarea { padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-secondary); color: var(--text-color); outline: none; font-family: inherit; font-size: 13px;}
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+
+    <main class="feed-main" style="max-width: 1000px; background: var(--bg-secondary); min-height: 100vh; padding-top: 20px; margin-left: 245px;">
+        <form action="/crear" method="POST" enctype="multipart/form-data" class="crear-box">
+            <div class="crear-header">
+                <span>Crear nueva publicación</span>
+                <button type="submit" style="background:none; border:none; color:#0095f6; font-weight:bold; cursor:pointer; font-size:16px;">Compartir</button>
+            </div>
+
+            <div class="crear-body">
+                <!-- ZONA IZQUIERDA: PREVIEW -->
+                <div class="crear-izq" id="zona-preview">
+                    <div id="preview-container" style="text-align:center;">
+                        <i class="fa-regular fa-images" id="icono-placeholder" style="font-size:60px; color:var(--text-secondary); margin-bottom:15px;"></i>
+                        <h3 id="texto-placeholder" style="margin-bottom:10px; color:var(--text-color);">Selecciona una foto</h3>
+                        <p style="font-size:13px; color:var(--text-secondary);">o arrastra el archivo aquí</p>
+                    </div>
+                    <img id="img-preview" class="imagen-preview" src="" style="display:none;">
+                </div>
+
+                <!-- ZONA DERECHA: EDICIÓN -->
+                <div class="crear-der">
+                    
+                    <!-- SELECTOR DE TIPO -->
+                    <div class="tipo-selector">
+                        <div class="tipo-btn active" id="btn-foto" onclick="cambiarTipo('foto')"><i class="fa-regular fa-image"></i> Foto</div>
+                        <div class="tipo-btn" id="btn-video" onclick="cambiarTipo('video')"><i class="fa-solid fa-video"></i> Video</div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <img src="https://i.pravatar.cc/150?img=10" style="width:30px; height:30px; border-radius:50%;">
+                        <strong style="color:var(--text-color);">{{ usuario }}</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="url" name="imagen_url" id="input-url" placeholder="URL del archivo *" oninput="actualizarPreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <textarea name="caption" placeholder="Escribe un pie de foto..." rows="2"></textarea>
+                    </div>
+
+                    <!-- BARRA DE HERRAMIENTAS -->
+                    <div class="toolbar">
+                        <i class="fa-solid fa-scissors" onclick="mostrarHerramienta('editor')" title="Editar"></i>
+                        <i class="fa-solid fa-wand-magic-sparkles" onclick="mostrarHerramienta('filtros')" title="Filtros"></i>
+                        <i class="fa-solid fa-music" onclick="mostrarHerramienta('musica')" title="Música"></i>
+                        <i class="fa-solid fa-font" onclick="mostrarHerramienta('texto')" title="Texto"></i>
+                    </div>
+
+                    <!-- PANEL 1: EDICIÓN (Cambia según el tipo) -->
+                    <div id="panel-editor" class="panel-herramienta">
+                        <p id="titulo-editor" style="font-size:13px; font-weight:bold; margin-bottom:10px; color:var(--text-color);">Herramientas de Foto</p>
+                        
+                        <!-- Herramientas para FOTO -->
+                        <div id="herramientas-foto" class="editor-grid">
+                            <button type="button" class="btn-editor" onclick="alert('Recortar imagen...')"><i class="fa-solid fa-crop"></i> Recortar</button>
+                            <button type="button" class="btn-editor" onclick="alert('Rotar imagen...')"><i class="fa-solid fa-rotate"></i> Rotar</button>
+                            <button type="button" class="btn-editor" onclick="alert('Voltear imagen...')"><i class="fa-solid fa-left-right"></i> Voltear</button>
+                            <button type="button" class="btn-editor" onclick="alert('Ajustar ángulo...')"><i class="fa-solid fa-sliders"></i> Ángulo</button>
+                        </div>
+
+                        <!-- Herramientas para VIDEO -->
+                        <div id="herramientas-video" class="editor-grid" style="display:none;">
+                            <button type="button" class="btn-editor" onclick="alert('Recortando inicio y final...')"><i class="fa-solid fa-scissors"></i> Recortar</button>
+                            <button type="button" class="btn-editor" onclick="alert('Dividiendo video...')"><i class="fa-solid fa-clapperboard"></i> Dividir</button>
+                            <button type="button" class="btn-editor" onclick="alert('Ajustando duración...')"><i class="fa-solid fa-clock"></i> Duración</button>
+                            <button type="button" class="btn-editor" onclick="alert('Seleccionar portada...')"><i class="fa-regular fa-image"></i> Portada</button>
+                            <button type="button" class="btn-editor" onclick="alert('Grabando voz en off...')"><i class="fa-solid fa-microphone"></i> Voz en off</button>
+                            <button type="button" class="btn-editor" onclick="alert('Generando subtítulos...')"><i class="fa-solid fa-closed-captioning"></i> Subtítulos</button>
+                        </div>
+
+                        <div class="slider-group" style="margin-top:15px;">
+                            <label>Volumen Original</label>
+                            <input type="range" min="0" max="100" value="100">
+                        </div>
+                    </div>
+
+                    <!-- PANEL 2: FILTROS Y AJUSTES -->
+                    <div id="panel-filtros" class="panel-herramienta">
+                        <p style="font-size:13px; font-weight:bold; margin-bottom:10px; color:var(--text-color);">Ajustes Visuales</p>
+                        <div class="slider-group">
+                            <label>Brillo</label>
+                            <input type="range" min="50" max="150" value="100" oninput="aplicarFiltro('brightness', this.value)">
+                        </div>
+                        <div class="slider-group">
+                            <label>Contraste</label>
+                            <input type="range" min="50" max="150" value="100" oninput="aplicarFiltro('contrast', this.value)">
+                        </div>
+                        <div class="slider-group">
+                            <label>Saturación</label>
+                            <input type="range" min="0" max="200" value="100" oninput="aplicarFiltro('saturate', this.value)">
+                        </div>
+                        <div class="slider-group">
+                            <label>Desenfoque</label>
+                            <input type="range" min="0" max="10" value="0" oninput="aplicarFiltro('blur', this.value)">
+                        </div>
+                    </div>
+
+                    <!-- PANEL 3: TEXTO Y STICKERS -->
+                    <div id="panel-texto" class="panel-herramienta">
+                        <p style="font-size:13px; font-weight:bold; margin-bottom:10px; color:var(--text-color);">Texto y Elementos</p>
+                        <div class="editor-grid">
+                            <button type="button" class="btn-editor" onclick="alert('Añadir título...')"><i class="fa-solid fa-heading"></i> Título</button>
+                            <button type="button" class="btn-editor" onclick="alert('Cambiar color...')"><i class="fa-solid fa-palette"></i> Color</button>
+                            <button type="button" class="btn-editor" onclick="alert('Añadir sticker...')"><i class="fa-regular fa-face-smile"></i> Stickers</button>
+                            <button type="button" class="btn-editor" onclick="alert('Insertar imagen...')"><i class="fa-regular fa-image"></i> Superponer</button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL 4: MÚSICA -->
+                    <div id="panel-musica" class="panel-herramienta">
+                        <p style="font-size:13px; font-weight:bold; margin-bottom:10px; color:var(--text-color);">Buscar música</p>
+                        <div id="lista-musica" style="max-height: 150px; overflow-y: auto;">
+                            <div class="musica-item">
+                                <div class="info"><strong>Lo-Fi Beats</strong><p>DJ Relax</p></div>
+                                <div class="musica-opciones"><button type="button" class="btn-add" onclick="seleccionarMusica('Lo-Fi Beats', this)">Añadir</button></div>
+                            </div>
+                            <div class="musica-item">
+                                <div class="info"><strong>Rock Clásico</strong><p>The Band</p></div>
+                                <div class="musica-opciones"><button type="button" class="btn-add" onclick="seleccionarMusica('Rock Clásico', this)">Añadir</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DATOS FINALES -->
+                    <div class="form-group">
+                        <input type="text" name="lugar" placeholder="Agregar ubicación...">
+                    </div>
+                    <div class="form-group">
+                        <textarea name="texto_alt" placeholder="Texto alternativo (Accesibilidad)..." rows="2" style="height: 40px; font-size:12px;"></textarea>
+                    </div>
+
+                    <input type="hidden" name="musica_seleccionada" id="input-musica" value="">
+                    <div id="musica-elegida" style="display:none; background:#0095f6; color:white; padding:10px; border-radius:5px; font-size:12px; margin-bottom:10px;">
+                        <i class="fa-solid fa-music"></i> <span id="nombre-musica-elegida"></span> <span onclick="quitarMusica()" style="cursor:pointer; float:right;"><i class="fa-solid fa-xmark"></i></span>
+                    </div>
+
+                    <button type="submit" style="background:#0095f6; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; margin-top:auto;">Compartir publicación</button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        let filtrosActuales = { brightness: 100, contrast: 100, saturate: 100, blur: 0 };
+        let tipoActual = 'foto';
+
+        // 1. CAMBIAR ENTRE FOTO Y VIDEO
+        function cambiarTipo(tipo) {
+            tipoActual = tipo;
+            
+            // Cambiar estilos de los botones
+            document.getElementById('btn-foto').classList.remove('active');
+            document.getElementById('btn-video').classList.remove('active');
+            document.getElementById('btn-' + tipo).classList.add('active');
+
+            // Cambiar el icono y texto de la zona izquierda
+            if (tipo === 'foto') {
+                document.getElementById('icono-placeholder').className = 'fa-regular fa-images';
+                document.getElementById('texto-placeholder').innerText = 'Selecciona una foto';
+                document.getElementById('titulo-editor').innerText = 'Herramientas de Foto';
+                document.getElementById('herramientas-foto').style.display = 'grid';
+                document.getElementById('herramientas-video').style.display = 'none';
+            } else {
+                document.getElementById('icono-placeholder').className = 'fa-solid fa-video';
+                document.getElementById('texto-placeholder').innerText = 'Selecciona un video';
+                document.getElementById('titulo-editor').innerText = 'Herramientas de Video';
+                document.getElementById('herramientas-foto').style.display = 'none';
+                document.getElementById('herramientas-video').style.display = 'grid';
+            }
+        }
+
+        // 2. ACTUALIZAR PREVIEW
+        function actualizarPreview() {
+            let url = document.getElementById('input-url').value;
+            let img = document.getElementById('img-preview');
+            let cont = document.getElementById('preview-container');
+            if (url) { 
+                img.src = url; 
+                img.style.display = 'block'; 
+                cont.style.display = 'none'; 
+            } else { 
+                img.style.display = 'none'; 
+                cont.style.display = 'block'; 
+            }
+        }
+
+        // 3. MOSTRAR PANELES
+        function mostrarHerramienta(tool) {
+            let paneles = ['editor', 'filtros', 'texto', 'musica'];
+            paneles.forEach(p => { document.getElementById('panel-' + p).style.display = 'none'; });
+            document.getElementById('panel-' + tool).style.display = 'block';
+        }
+
+        // 4. FILTROS
+        function aplicarFiltro(tipo, valor) {
+            if(tipo === 'blur') valor = valor + 'px';
+            else valor = valor + '%';
+            
+            filtrosActuales[tipo] = valor;
+            let img = document.getElementById('img-preview');
+            img.style.filter = `brightness(${filtrosActuales.brightness}) contrast(${filtrosActuales.contrast}) saturate(${filtrosActuales.saturate}) blur(${filtrosActuales.blur})`;
+        }
+
+        // 5. MÚSICA
+        function seleccionarMusica(nombre, boton) {
+            document.getElementById('input-musica').value = nombre;
+            document.getElementById('musica-elegida').style.display = 'block';
+            document.getElementById('nombre-musica-elegida').innerText = "Música: " + nombre;
+            boton.innerText = "Añadida ✓";
+            boton.style.background = "#28a745";
+            boton.disabled = true;
+        }
+
+        function quitarMusica() {
+            document.getElementById('input-musica').value = "";
+            document.getElementById('musica-elegida').style.display = 'none';
+            let botones = document.querySelectorAll('.btn-add');
+            botones.forEach(b => { b.innerText = "Añadir"; b.style.background = "#0095f6"; b.disabled = false; });
+        }
+    </script>
+</div>
+</body>
+</html>

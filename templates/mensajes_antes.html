@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mensajes - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-container { display: flex; height: 100vh; max-width: 935px; margin: 0 auto; background: var(--bg-color); border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
+        
+        .chat-list { width: 350px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .chat-list-header { padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .chat-list-header h2 { font-size: 20px; color: var(--text-color); margin: 0; }
+        .chat-item { display: flex; align-items: center; gap: 15px; padding: 15px 20px; cursor: pointer; border-bottom: 1px solid var(--border-color); }
+        .chat-item:hover { background: var(--bg-secondary); }
+        .chat-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+        .chat-item .info { flex: 1; }
+        .chat-item .info strong { display: block; font-size: 14px; color: var(--text-color); }
+        .chat-item .info p { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 180px; }
+        
+        .chat-window { flex: 1; display: flex; flex-direction: column; background: var(--bg-color); }
+        .chat-window-header { padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 15px; }
+        .chat-window-header img { width: 40px; height: 40px; border-radius: 50%; }
+        .chat-window-header .info { flex: 1; }
+        .chat-window-header .info strong { display: block; font-size: 14px; color: var(--text-color); }
+        .chat-window-header .info p { font-size: 12px; color: var(--text-secondary); }
+        .chat-window-header .actions { display: flex; gap: 15px; font-size: 20px; color: var(--text-color); }
+        
+        .messages-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: var(--chat-bg, var(--bg-color)); transition: background 0.3s;}
+        .message { max-width: 70%; padding: 12px 15px; border-radius: 20px; font-size: 14px; position: relative; }
+        .message.sent { background: #0095f6; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .message.received { background: var(--bg-secondary); color: var(--text-color); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border-color); }
+        
+        .input-area { padding: 15px; border-top: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; }
+        .input-area input { flex: 1; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-color); color: var(--text-color); outline: none; }
+        .input-area button { background: none; border: none; color: #0095f6; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .input-area .icon-btn { color: var(--text-color); font-size: 20px; cursor: pointer; }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-color); border-radius: 12px; width: 100%; max-width: 350px; overflow: hidden; border: 1px solid var(--border-color); }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid var(--border-color); color: var(--text-color); display: flex; justify-content: space-between; align-items: center;}
+        .modal-body { padding: 20px; color: var(--text-color); max-height: 60vh; overflow-y: auto;}
+        .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-color); }
+        
+        .opcion-item { padding: 12px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .opcion-item:hover { background: var(--bg-secondary); }
+        .opcion-check { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); cursor: pointer; }
+        
+        /* Lista de contactos para el nuevo mensaje */
+        .contacto-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
+        .contacto-item div { display: flex; align-items: center; gap: 10px; }
+        .contacto-item img { width: 40px; height: 40px; border-radius: 50%; }
+        .btn-enviar-contacto { background: #0095f6; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 12px; }
+
+        /* Notificación flotante */
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 3000; display: none; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+
+    <main class="chat-container">
+        <!-- LISTA DE CHATS -->
+        <div class="chat-list">
+            <div class="chat-list-header">
+                <h2>{{ usuario }}</h2>
+                <div style="display:flex; gap:15px; font-size:20px; color:var(--text-color); cursor:pointer;">
+                    <!-- BOTÓN DE NUEVO MENSAJE -->
+                    <i class="fa-solid fa-pen-to-square" onclick="abrirModal('modal-nuevo-mensaje')"></i>
+                </div>
+            </div>
+            <div class="chat-item" style="background:var(--bg-secondary);">
+                <img src="https://i.pravatar.cc/150?img=15" alt="">
+                <div class="info">
+                    <strong>cafeconluz <span id="icono-silencio" style="display:none; color:var(--text-secondary); font-size:12px;"><i class="fa-solid fa-bell-slash"></i></span></strong>
+                    <p>Te envié una foto</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VENTANA DE CHAT -->
+        <div class="chat-window">
+            <div class="chat-window-header">
+                <img src="https://i.pravatar.cc/150?img=15" alt="">
+                <div class="info">
+                    <strong>cafeconluz</strong>
+                    <p>En línea</p>
+                </div>
+                <div class="actions">
+                    <i class="fa-solid fa-phone" onclick="abrirModal('modal-llamada')" style="cursor:pointer;"></i>
+                    <i class="fa-solid fa-video" onclick="abrirModal('modal-videollamada')" style="cursor:pointer;"></i>
+                    <i class="fa-solid fa-circle-info" onclick="abrirModal('modal-info')" style="cursor:pointer;"></i>
+                </div>
+            </div>
+
+            <div class="messages-area" id="messages-area">
+                <div class="message received">Te envié una foto del café ☕</div>
+                <div class="message sent">¡Se ve delicioso! 😋</div>
+            </div>
+
+            <div class="input-area">
+                <i class="fa-regular fa-face-smile icon-btn" onclick="abrirModal('modal-emojis')"></i>
+                <i class="fa-solid fa-camera icon-btn" onclick="abrirModal('modal-foto')"></i>
+                <i class="fa-solid fa-microphone icon-btn" onclick="abrirModal('modal-audio')"></i>
+                <input type="text" id="mensaje-input" placeholder="Escribe un mensaje..." onkeypress="enviarMensaje(event)">
+                <button onclick="enviarMensaje()">Enviar</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ==================== MODAL DE NUEVO MENSAJE ==================== -->
+    <div id="modal-nuevo-mensaje" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>Nuevo mensaje</span>
+                <button class="close-btn" onclick="cerrarModal('modal-nuevo-mensaje')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-weight:bold; font-size:14px; margin-bottom:10px;">Para:</p>
+                <input type="text" id="buscador-contactos" placeholder="Buscar contacto..." onkeyup="filtrarContactos()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-color); outline:none; margin-bottom:15px;">
+                
+                <div id="lista-contactos">
+                    <div class="contacto-item" data-nombre="maria viaja maria.viaja">
+                        <div><img src="https://i.pravatar.cc/150?img=5"> <span>maria.viaja</span></div>
+                        <button class="btn-enviar-contacto" onclick="nuevoChat('maria.viaja')">Enviar</button>
+                    </div>
+                    <div class="contacto-item" data-nombre="tech gamer tech.gamer">
+                        <div><img src="https://i.pravatar.cc/150?img=12"> <span>tech.gamer</span></div>
+                        <button class="btn-enviar-contacto" onclick="nuevoChat('tech.gamer')">Enviar</button>
+                    </div>
+                    <div class="contacto-item" data-nombre="moda estilo moda.estilo">
+                        <div><img src="https://i.pravatar.cc/150?img=20"> <span>moda.estilo</span></div>
+                        <button class="btn-enviar-contacto" onclick="nuevoChat('moda.estilo')">Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OTROS MODALES ==================== -->
+
+    <!-- OPCIONES DEL CHAT -->
+    <div id="modal-info" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><span>Opciones del chat</span><button class="close-btn" onclick="cerrarModal('modal-info')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="padding:0;">
+                <div class="opcion-item" onclick="cerrarModal('modal-info'); abrirModal('modal-silenciar')">🔕 Silenciar notificaciones</div>
+                <div class="opcion-item" onclick="cerrarModal('modal-info'); abrirModal('modal-buscar')">🔍 Buscar en la conversación</div>
+                <div class="opcion-item" onclick="cerrarModal('modal-info'); abrirModal('modal-tema')">🎨 Cambiar tema</div>
+                <div class="opcion-item" onclick="cerrarModal('modal-info'); abrirModal('modal-temporales')">⏱️ Mensajes temporales</div>
+                <div class="opcion-item" onclick="cerrarModal('modal-info'); abrirModal('modal-bloquear')">🚫 Restringir / Bloquear</div>
+                <div class="opcion-item" style="color:red;" onclick="cerrarModal('modal-info'); abrirModal('modal-reportar')">🚩 Reportar</div>
+                <div class="opcion-item" style="color:red;" onclick="eliminarChat()">🗑️ Eliminar conversación</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-silenciar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-silenciar')"><i class="fa-solid fa-arrow-left"></i></button> <span>Silenciar</span></div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="silenciarChat('1 hora')"><span>Durante 1 hora</span></div>
+                <div class="opcion-check" onclick="silenciarChat('8 horas')"><span>Durante 8 horas</span></div>
+                <div class="opcion-check" onclick="silenciarChat('24 horas')"><span>Durante 24 horas</span></div>
+                <div class="opcion-check" onclick="silenciarChat('siempre')"><span>Hasta que lo reactive</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-buscar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-buscar')"><i class="fa-solid fa-arrow-left"></i></button> <span>Buscar</span></div>
+            <div class="modal-body">
+                <input type="text" placeholder="Buscar en la conversación..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-color); outline:none;">
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-tema" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-tema')"><i class="fa-solid fa-arrow-left"></i></button> <span>Temas</span></div>
+            <div class="modal-body" style="display:flex; gap:15px; justify-content:center; padding:30px;">
+                <div onclick="cambiarColorChat('#fafafa'); cerrarModal('modal-tema')" style="width:50px; height:50px; border-radius:50%; background:#fafafa; border:2px solid #ccc; cursor:pointer;"></div>
+                <div onclick="cambiarColorChat('#e6f2ff'); cerrarModal('modal-tema')" style="width:50px; height:50px; border-radius:50%; background:#e6f2ff; border:2px solid #ccc; cursor:pointer;"></div>
+                <div onclick="cambiarColorChat('#ffe6e6'); cerrarModal('modal-tema')" style="width:50px; height:50px; border-radius:50%; background:#ffe6e6; border:2px solid #ccc; cursor:pointer;"></div>
+                <div onclick="cambiarColorChat('#121212'); cerrarModal('modal-tema')" style="width:50px; height:50px; border-radius:50%; background:#121212; border:2px solid #ccc; cursor:pointer;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-temporales" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-temporales')"><i class="fa-solid fa-arrow-left"></i></button> <span>Temporales</span></div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="alertaTemporal('Desactivado'); cerrarModal('modal-temporales')"><span>Desactivado</span></div>
+                <div class="opcion-check" onclick="alertaTemporal('24 horas'); cerrarModal('modal-temporales')"><span>24 horas</span></div>
+                <div class="opcion-check" onclick="alertaTemporal('7 días'); cerrarModal('modal-temporales')"><span>7 días</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-bloquear" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-bloquear')"><i class="fa-solid fa-arrow-left"></i></button> <span>Seguridad</span></div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="alert('Usuario restringido'); cerrarModal('modal-bloquear')"><span>Restringir</span></div>
+                <div class="opcion-check" style="color:red;" onclick="alert('Usuario bloqueado'); cerrarModal('modal-bloquear')"><span>Bloquear</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-reportar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><button class="close-btn" onclick="cerrarModal('modal-reportar')"><i class="fa-solid fa-arrow-left"></i></button> <span>Reportar</span></div>
+            <div class="modal-body">
+                <div class="opcion-check" onclick="alert('Reportado por spam'); cerrarModal('modal-reportar')"><span>Es spam</span></div>
+                <div class="opcion-check" onclick="alert('Reportado por acoso'); cerrarModal('modal-reportar')"><span>Acoso o intimidación</span></div>
+                <div class="opcion-check" onclick="alert('Reportado por contenido inapropiado'); cerrarModal('modal-reportar')"><span>Contenido inapropiado</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-llamada" class="modal-overlay">
+        <div class="modal-box" style="text-align:center; padding:30px;">
+            <h3 style="color:var(--text-color);">Llamando...</h3>
+            <div style="display:flex; justify-content:center; gap:20px; margin-top:20px;">
+                <button style="background:#ed4956; border:none; width:50px; height:50px; border-radius:50%; color:white; cursor:pointer;" onclick="cerrarModal('modal-llamada')"><i class="fa-solid fa-phone-slash"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-videollamada" class="modal-overlay">
+        <div class="modal-box" style="text-align:center; padding:30px; background:#000; color:white;">
+            <div style="width:100%; height:200px; background:#1a1a1a; border-radius:12px; margin-bottom:20px;"></div>
+            <div style="display:flex; justify-content:center; gap:20px;">
+                <button style="background:#ed4956; border:none; width:50px; height:50px; border-radius:50%; color:white; cursor:pointer;" onclick="cerrarModal('modal-videollamada')"><i class="fa-solid fa-phone-slash"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-emojis" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><span>Emojis</span><button class="close-btn" onclick="cerrarModal('modal-emojis')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" id="lista-emojis" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; font-size:24px; text-align:center;"></div>
+        </div>
+    </div>
+
+    <div id="modal-foto" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><span>Enviar Foto</span><button class="close-btn" onclick="cerrarModal('modal-foto')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="text-align:center; padding:40px; border:2px dashed var(--border-color); cursor:pointer;" onclick="alert('Explorar archivos')">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size:40px; color:var(--text-secondary); margin-bottom:10px;"></i>
+                <p>Selecciona un archivo</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-audio" class="modal-overlay">
+        <div class="modal-box" style="text-align:center; padding:30px;">
+            <i class="fa-solid fa-microphone" style="font-size:50px; color:#ed4956; margin-bottom:20px;"></i>
+            <h3 style="color:var(--text-color);">Grabando...</h3>
+            <div style="display:flex; justify-content:center; gap:15px; margin-top:20px;">
+                <button style="background:gray; color:white; border:none; padding:10px 20px; border-radius:20px; cursor:pointer;" onclick="cerrarModal('modal-audio')">Cancelar</button>
+                <button style="background:#0095f6; color:white; border:none; padding:10px 20px; border-radius:20px; cursor:pointer;" onclick="alert('Audio enviado'); cerrarModal('modal-audio')">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- FILTRAR CONTACTOS EN EL MODAL ---
+        function filtrarContactos() {
+            let texto = document.getElementById('buscador-contactos').value.toLowerCase();
+            let contactos = document.querySelectorAll('.contacto-item');
+            
+            contactos.forEach(c => {
+                let nombre = c.getAttribute('data-nombre').toLowerCase();
+                if (nombre.includes(texto)) {
+                    c.style.display = 'flex';
+                } else {
+                    c.style.display = 'none';
+                }
+            });
+        }
+
+        // --- SELECCIONAR UN CONTACTO PARA NUEVO CHAT ---
+        function nuevoChat(nombre) {
+            mostrarToast("Abriendo chat con " + nombre);
+            cerrarModal('modal-nuevo-mensaje');
+        }
+
+        // --- LÓGICA DE SILENCIAR ---
+        function silenciarChat(tiempo) {
+            mostrarToast("Notificaciones silenciadas: " + tiempo);
+            document.getElementById('icono-silencio').style.display = 'inline';
+            cerrarModal('modal-silenciar');
+        }
+
+        function mostrarToast(mensaje) {
+            let toast = document.getElementById('toast');
+            toast.innerText = mensaje;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        function alertaTemporal(tiempo) { mostrarToast("Mensajes temporales: " + tiempo); }
+
+        function cambiarColorChat(color) {
+            document.getElementById('messages-area').style.backgroundColor = color;
+            if(color === '#121212') { document.getElementById('messages-area').style.color = 'white'; } 
+            else { document.getElementById('messages-area').style.color = 'var(--text-color)'; }
+        }
+
+        function eliminarChat() {
+            document.getElementById('messages-area').innerHTML = '<p style="text-align:center; color:var(--text-secondary); margin-top:20px;">Conversación eliminada.</p>';
+            cerrarModal('modal-info');
+        }
+
+        // Cargar Emojis
+        const emojis = ["😀","😂","🥰","😎","😭","😡","👍","👏","🙌","🔥","❤️","💔","✨","🎉","☕","🌊","🐶","🐱","🍕","🍔","⚽","🎮","🎵","💻"];
+        emojis.forEach(e => {
+            let span = document.createElement('span');
+            span.innerText = e;
+            span.style.cursor = 'pointer';
+            span.onclick = function() {
+                document.getElementById('mensaje-input').value += e;
+                cerrarModal('modal-emojis');
+            };
+            document.getElementById('lista-emojis').appendChild(span);
+        });
+
+        function enviarMensaje(event) {
+            if (event && event.key !== 'Enter') return;
+            let input = document.getElementById('mensaje-input');
+            if (input.value.trim()) {
+                let area = document.getElementById('messages-area');
+                let nuevo = document.createElement('div');
+                nuevo.className = 'message sent';
+                nuevo.innerText = input.value;
+                area.appendChild(nuevo);
+                input.value = '';
+                area.scrollTop = area.scrollHeight;
+            }
+        }
+
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</div>
+</body>
+</html>

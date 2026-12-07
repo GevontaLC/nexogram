@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cambiar de cuenta - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cuenta-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .cuenta-item { padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .cuenta-item:hover { background: var(--bg-secondary); }
+        .cuenta-item:last-child { border-bottom: none; }
+        .cuenta-titulo { font-weight: bold; font-size: 14px; color: var(--text-color); display: block; margin-bottom: 5px; }
+        .cuenta-desc { font-size: 13px; color: var(--text-secondary); }
+        
+        .seccion-titulo { font-size: 12px; font-weight: bold; color: var(--text-secondary); margin: 25px 0 5px 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-color); border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; border: 1px solid var(--border-color); }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid var(--border-color); position: relative; color: var(--text-color); }
+        .modal-body { padding: 20px; color: var(--text-color); }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: var(--text-color); }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-secondary); color: var(--text-color); outline: none; }
+        .btn-azul { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/feed" style="color:var(--text-color); text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>👥 Cambiar de cuenta</h2>
+        </div>
+
+        <!-- CUENTAS AGREGADAS -->
+        <h3 class="seccion-titulo">Cuentas agregadas</h3>
+        <div class="cuenta-box">
+            <!-- Cuenta Actual -->
+            <div class="cuenta-item" onclick="alert('Ya estás usando esta cuenta.')">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img src="https://i.pravatar.cc/150?img=10" style="width:50px; height:50px; border-radius:50%;">
+                    <div>
+                        <strong style="display:block; color:var(--text-color);">{{ usuario }}</strong>
+                        <span style="font-size:12px; color:#0095f6; font-weight:bold;">Cuenta actual</span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-check" style="color:#0095f6;"></i>
+            </div>
+            
+            <!-- Otra Cuenta -->
+            <div class="cuenta-item" onclick="alert('Cambiando a la cuenta @maria.viaja...')">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img src="https://i.pravatar.cc/150?img=5" style="width:50px; height:50px; border-radius:50%;">
+                    <div>
+                        <strong style="display:block; color:var(--text-color);">maria.viaja</strong>
+                        <span style="font-size:12px; color:var(--text-secondary);">Cuenta personal</span>
+                    </div>
+                </div>
+                <button style="background:var(--bg-secondary); border:1px solid var(--border-color); padding:6px 12px; border-radius:5px; cursor:pointer; color:var(--text-color);">Cambiar</button>
+            </div>
+            
+            <!-- Cuenta Profesional -->
+            <div class="cuenta-item" onclick="alert('Cambiando a la cuenta profesional @tech.gamer...')">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img src="https://i.pravatar.cc/150?img=12" style="width:50px; height:50px; border-radius:50%;">
+                    <div>
+                        <strong style="display:block; color:var(--text-color);">tech.gamer</strong>
+                        <span style="font-size:12px; color:var(--text-secondary);">Cuenta profesional</span>
+                    </div>
+                </div>
+                <button style="background:var(--bg-secondary); border:1px solid var(--border-color); padding:6px 12px; border-radius:5px; cursor:pointer; color:var(--text-color);">Cambiar</button>
+            </div>
+        </div>
+
+        <!-- GESTIÓN DE CUENTAS -->
+        <h3 class="seccion-titulo">Gestión</h3>
+        <div class="cuenta-box">
+            <div class="cuenta-item" onclick="abrirModal('modal-agregar')">
+                <div>
+                    <span class="cuenta-titulo">Agregar cuenta</span>
+                    <span class="cuenta-desc">Inicia sesión en otra cuenta.</span>
+                </div>
+                <i class="fa-solid fa-plus" style="color:var(--text-color);"></i>
+            </div>
+            
+            <div class="cuenta-item" onclick="abrirModal('modal-sesion')">
+                <div>
+                    <span class="cuenta-titulo">Iniciar sesión en otra cuenta</span>
+                    <span class="cuenta-desc">Usa otro usuario y contraseña.</span>
+                </div>
+                <i class="fa-solid fa-arrow-right-to-bracket" style="color:var(--text-color);"></i>
+            </div>
+
+            <div class="cuenta-item" onclick="abrirModal('modal-administrar')">
+                <div>
+                    <span class="cuenta-titulo">Administrar cuentas</span>
+                    <span class="cuenta-desc">Gestiona las cuentas vinculadas.</span>
+                </div>
+                <i class="fa-solid fa-gear" style="color:var(--text-color);"></i>
+            </div>
+
+            <div class="cuenta-item" onclick="alert('Cerrando sesión de la cuenta maria.viaja...')">
+                <div>
+                    <span class="cuenta-titulo">Cerrar sesión de una cuenta</span>
+                    <span class="cuenta-desc">Sal de una cuenta específica sin cerrar todas.</span>
+                </div>
+                <i class="fa-solid fa-right-from-bracket" style="color:var(--text-color);"></i>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALES -->
+
+    <!-- Modal: Agregar cuenta -->
+    <div id="modal-agregar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-agregar')"></i> Agregar cuenta</div>
+            <div class="modal-body">
+                <p style="font-size:14px; margin-bottom:15px;">Para agregar una cuenta nueva, necesitas iniciar sesión con sus credenciales.</p>
+                <button class="btn-azul" onclick="cerrarModal('modal-agregar'); abrirModal('modal-sesion')">Iniciar sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Iniciar sesión -->
+    <div id="modal-sesion" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-sesion')"></i> Iniciar sesión</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Usuario o correo</label>
+                    <input type="text" placeholder="Ej: usuario@correo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" placeholder="••••••••">
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+                    <input type="checkbox" id="recordar" checked>
+                    <label for="recordar" style="font-size:12px; margin:0;">Recordar datos de acceso</label>
+                </div>
+                <button class="btn-azul" onclick="alert('Iniciando sesión...'); cerrarModal('modal-sesion')">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Administrar cuentas -->
+    <div id="modal-administrar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-administrar')"></i> Administrar cuentas</div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="font-size:14px; margin-bottom:15px;">Tienes 3 cuentas vinculadas.</p>
+                <button class="btn-azul" style="margin-bottom:10px;" onclick="alert('Datos de acceso actualizados.')">Actualizar datos de acceso</button>
+                <button class="btn-azul" style="background:#ed4956;" onclick="alert('Todas las cuentas han sido desvinculadas.')">Desvincular todas las cuentas</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Notificaciones - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div id="app-frame">
+    <nav class="sidebar desktop-only">
+        <div class="logo">Nexogram</div>
+        <ul class="menu">
+            <li><a href="/feed"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="/buscar"><i class="fa-solid fa-magnifying-glass"></i> Búsqueda</a></li>
+            <li><a href="/explorar"><i class="fa-regular fa-compass"></i> Explorar</a></li>
+            <li><a href="/reels"><i class="fa-solid fa-clapperboard"></i> Reels</a></li>
+            <li><a href="/mensajes"><i class="fa-regular fa-comment-dots"></i> Mensajes</a></li>
+            <li><a href="/notificaciones" style="font-weight:bold;"><i class="fa-regular fa-heart"></i> Notificaciones</a></li>
+            <li><a href="/crear"><i class="fa-regular fa-square-plus"></i> Crear publicación</a></li>
+            <li><a href="/perfil"><i class="fa-regular fa-circle-user"></i> Perfil</a></li>
+        </ul>
+        <div class="menu-bottom"><a href="/salir" style="color: red;"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></div>
+    </nav>
+
+    <main class="feed-main" style="max-width: 600px;">
+        <h2 style="margin-bottom:20px;">Notificaciones</h2>
+
+        <!-- Pestañas de Notificaciones -->
+        <div style="display:flex; gap:10px; overflow-x:auto; margin-bottom:20px; border-bottom:1px solid #dbdbdb; padding-bottom:10px;">
+            <button onclick="filtrarNotif('todas')" class="btn-filtro" style="background:none; border:none; font-weight:bold; cursor:pointer;">Todas</button>
+            <button onclick="filtrarNotif('me_gusta')" class="btn-filtro" style="background:none; border:none; color:#8e8e8e; cursor:pointer;">Me gusta</button>
+            <button onclick="filtrarNotif('comentarios')" class="btn-filtro" style="background:none; border:none; color:#8e8e8e; cursor:pointer;">Comentarios</button>
+            <button onclick="filtrarNotif('seguidores')" class="btn-filtro" style="background:none; border:none; color:#8e8e8e; cursor:pointer;">Seguidores</button>
+            <button onclick="filtrarNotif('menciones')" class="btn-filtro" style="background:none; border:none; color:#8e8e8e; cursor:pointer;">Menciones</button>
+        </div>
+
+        <!-- Lista de Notificaciones -->
+        <div id="lista-notificaciones">
+            <!-- Me gusta -->
+            <div class="notif-item" data-tipo="me_gusta" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">❤️</div>
+                <div><a href="/perfil_usuario/maria.viaja" style="color:inherit; text-decoration:none; font-weight:bold;">maria.viaja</a> le dio Me gusta a tu publicación. <br><span style="font-size:12px; color:#8e8e8e;">Hace 5 min</span></div>
+                <img src="https://picsum.photos/seed/n1/50/50" style="width:40px; height:40px; object-fit:cover; margin-left:auto;">
+            </div>
+            <!-- Comentarios -->
+            <div class="notif-item" data-tipo="comentarios" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">💬</div>
+                <div><a href="/perfil_usuario/cafeconluz" style="color:inherit; text-decoration:none; font-weight:bold;">cafeconluz</a> comentó: "¡Increíble foto!" <br><span style="font-size:12px; color:#8e8e8e;">Hace 20 min</span></div>
+            </div>
+            <!-- Nuevos seguidores -->
+            <div class="notif-item" data-tipo="seguidores" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">👤</div>
+                <div><a href="/perfil_usuario/tech.gamer" style="color:inherit; text-decoration:none; font-weight:bold;">tech.gamer</a> empezó a seguirte. <br><span style="font-size:12px; color:#8e8e8e;">Hace 1 hora</span></div>
+                <a href="/perfil_usuario/tech.gamer" style="margin-left:auto; background:#efefef; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer; text-decoration:none; color:#262626;">Seguir</a>
+            </div>
+            <!-- Solicitudes -->
+            <div class="notif-item" data-tipo="seguidores" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">🔒</div>
+                <div><strong>moda.estilo</strong> quiere seguirte. <br><span style="font-size:12px; color:#8e8e8e;">Hace 2 horas</span></div>
+                <div style="margin-left:auto; display:flex; gap:5px;">
+                    <button style="background:#0095f6; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">Aceptar</button>
+                    <button style="background:#efefef; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">Eliminar</button>
+                </div>
+            </div>
+            <!-- Menciones y etiquetas -->
+            <div class="notif-item" data-tipo="menciones" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">@</div>
+                <div><a href="/perfil_usuario/maria.viaja" style="color:inherit; text-decoration:none; font-weight:bold;">maria.viaja</a> te mencionó en una historia. <br><span style="font-size:12px; color:#8e8e8e;">Hace 3 horas</span></div>
+            </div>
+            <!-- Respuestas -->
+            <div class="notif-item" data-tipo="comentarios" style="display:flex; gap:15px; padding:15px; border-bottom:1px solid #efefef;">
+                <div style="font-size:24px;">↩️</div>
+                <div><a href="/perfil_usuario/cafeconluz" style="color:inherit; text-decoration:none; font-weight:bold;">cafeconluz</a> respondió a tu comentario. <br><span style="font-size:12px; color:#8e8e8e;">Ayer</span></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function filtrarNotif(tipo) {
+            // Resetear colores de botones
+            document.querySelectorAll('.btn-filtro').forEach(btn => {
+                btn.style.color = '#8e8e8e';
+                btn.style.fontWeight = 'normal';
+            });
+            // Activar botón seleccionado
+            event.target.style.color = '#262626';
+            event.target.style.fontWeight = 'bold';
+
+            // Filtrar elementos
+            document.querySelectorAll('.notif-item').forEach(item => {
+                if (tipo === 'todas' || item.getAttribute('data-tipo') === tipo) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</div>
+</body>
+</html>

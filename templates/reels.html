@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reels - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos para Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-color); border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; border: 1px solid var(--border-color); }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid var(--border-color); position: relative; color: var(--text-color); }
+        .modal-body { padding: 20px; color: var(--text-color); max-height: 70vh; overflow-y: auto;}
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: var(--text-color); }
+        
+        .opcion-item { padding: 12px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .opcion-item:hover { background: var(--bg-secondary); }
+        
+        /* Botón de subir Reel */
+        .btn-subir-reel { position: fixed; top: 20px; right: 20px; z-index: 100; background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        
+        /* Botón de sonido */
+        .btn-sonido { position: absolute; top: 20px; left: 20px; z-index: 100; background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 18px; }
+
+        /* Tabs Para ti / Siguiendo */
+        .reels-tabs { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: 20px; font-weight: bold; font-size: 16px; }
+        .tab-reel { cursor: pointer; color: white; opacity: 0.6; transition: opacity 0.2s, border-bottom 0.2s; padding-bottom: 5px; }
+        .tab-reel.active { opacity: 1; border-bottom: 2px solid white; }
+    </style>
+</head>
+<body style="background: #000; color: white; overflow: hidden;">
+<div id="app-frame">
+
+    <nav class="sidebar desktop-only" style="background: #000; border-right: 1px solid #262626;">
+        <div class="logo" style="color: white;">Nexogram</div>
+        <ul class="menu">
+            <li><a href="/feed" style="color: white;"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="/reels" style="color: white; font-weight:bold;"><i class="fa-solid fa-clapperboard"></i> Reels</a></li>
+        </ul>
+    </nav>
+
+    <a href="/subir_reel" class="btn-subir-reel"><i class="fa-solid fa-plus"></i> Subir Reel</a>
+
+    <main class="reels-container" id="reels-container">
+        
+        <!-- TABS -->
+        <div class="reels-tabs">
+            <span class="tab-reel active" onclick="cambiarTab('parati', this)">Para ti</span>
+            <span class="tab-reel" onclick="cambiarTab('siguiendo', this)">Siguiendo</span>
+        </div>
+
+        <div class="reel-view">
+            <button class="btn-sonido" onclick="toggleSonido(this)">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+
+            <!-- VIDEO PARA TI -->
+            <div id="video-parati" class="video-simulado" style="position: relative; width: 100%; height: 100%; background: url('https://picsum.photos/seed/reel_parati/600/1000') center/cover;" onclick="togglePlay(this)"></div>
+            
+            <!-- VIDEO SIGUIENDO (Oculto al inicio) -->
+            <div id="video-siguiendo" class="video-simulado" style="display: none; position: relative; width: 100%; height: 100%; background: url('https://picsum.photos/seed/reel_siguiendo/600/1000') center/cover;" onclick="togglePlay(this)"></div>
+            
+            <div class="play-icon" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; color: rgba(255,255,255,0.7);">
+                <i class="fa-solid fa-pause"></i>
+            </div>
+
+            <div class="reel-actions">
+                <div onclick="alert('¡Te gustó el Reel!')"><i class="fa-regular fa-heart"></i><span>1500</span></div>
+                <div onclick="abrirModal('modal-comentarios')"><i class="fa-regular fa-comment"></i><span>45</span></div>
+                <div onclick="abrirModal('modal-compartir')"><i class="fa-regular fa-paper-plane"></i><span>Compartir</span></div>
+                <div onclick="alert('Reel guardado en tu colección.')"><i class="fa-regular fa-bookmark"></i><span>Guardar</span></div>
+                <div onclick="abrirModal('modal-opciones')"><i class="fa-solid fa-ellipsis"></i></div>
+                <div onclick="window.location.href='/perfil_usuario/maria.viaja'" style="margin-top: 10px;">
+                    <img src="https://i.pravatar.cc/150?img=5" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid white;">
+                </div>
+            </div>
+
+            <!-- INFO -->
+            <div class="reel-info">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom: 12px;">
+                    <img id="foto-creador" src="https://i.pravatar.cc/150?img=5" style="width:36px; height:36px; border-radius:50%;">
+                    <strong id="nombre-creador">@maria.viaja</strong>
+                    <button style="background:none; border:1px solid white; color:white; padding:4px 12px; border-radius:5px; font-size:12px; cursor:pointer; margin-left: 10px;" onclick="alert('Siguiendo al creador')">Seguir</button>
+                </div>
+                <p id="descripcion-reel" style="margin-bottom: 10px; font-size: 14px;">Un día increíble en la playa. 🌊☀️ <span style="color:#0095f6;">#viajes #playa</span></p>
+                <p style="font-size:13px; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-music"></i> <span id="audio-reel">Sonido original - maria.viaja</span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALES (Los mismos de antes) -->
+    <div id="modal-comentarios" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-comentarios')"></i> Comentarios</div>
+            <div class="modal-body"><p>Los comentarios aparecerán aquí...</p></div>
+        </div>
+    </div>
+
+    <div id="modal-compartir" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-compartir')"></i> Compartir</div>
+            <div class="modal-body" style="padding:0;">
+                <div class="opcion-item"><img src="https://i.pravatar.cc/150?img=5" style="width:30px; border-radius:50%;"> Enviar a maria.viaja</div>
+                <div class="opcion-item" onclick="alert('Enlace copiado.')"><i class="fa-solid fa-link"></i> Copiar enlace</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-opciones" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-body" style="padding:0;">
+                <div class="opcion-item" style="color:red;" onclick="alert('Reportado.')"><i class="fa-solid fa-triangle-exclamation"></i> Reportar Reel</div>
+                <div class="opcion-item" onclick="alert('No me interesa.')"><i class="fa-solid fa-eye-slash"></i> No me interesa</div>
+                <div class="opcion-item" onclick="alert('Bloquear usuario.')"><i class="fa-solid fa-user-slash"></i> Bloquear usuario</div>
+                <div class="opcion-item" onclick="alert('Enlace copiado.')"><i class="fa-solid fa-link"></i> Copiar enlace</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica para cambiar entre Para ti y Siguiendo
+        function cambiarTab(tab, element) {
+            // Quitar la clase active de todas las pestañas
+            document.querySelectorAll('.tab-reel').forEach(t => t.classList.remove('active'));
+            // Poner active a la que se hizo clic
+            element.classList.add('active');
+
+            // Ocultar todos los videos
+            document.getElementById('video-parati').style.display = 'none';
+            document.getElementById('video-siguiendo').style.display = 'none';
+
+            // Mostrar el video seleccionado y cambiar los textos
+            if (tab === 'parati') {
+                document.getElementById('video-parati').style.display = 'block';
+                document.getElementById('nombre-creador').innerText = '@maria.viaja';
+                document.getElementById('foto-creador').src = 'https://i.pravatar.cc/150?img=5';
+                document.getElementById('descripcion-reel').innerHTML = 'Un día increíble en la playa. 🌊☀️ <span style="color:#0095f6;">#viajes #playa</span>';
+                document.getElementById('audio-reel').innerText = 'Sonido original - maria.viaja';
+            } else {
+                document.getElementById('video-siguiendo').style.display = 'block';
+                document.getElementById('nombre-creador').innerText = '@cafeconluz';
+                document.getElementById('foto-creador').src = 'https://i.pravatar.cc/150?img=15';
+                document.getElementById('descripcion-reel').innerHTML = 'El café de la mañana ☕. <span style="color:#0095f6;">#cafe #barranco</span>';
+                document.getElementById('audio-reel').innerText = 'Lo-Fi Beats - DJ Relax';
+            }
+        }
+
+        function togglePlay(element) {
+            let icon = document.querySelector('.play-icon');
+            if (icon.style.display === 'none') { icon.style.display = 'block'; } 
+            else { icon.style.display = 'none'; }
+        }
+
+        function toggleSonido(btn) {
+            let icon = btn.querySelector('i');
+            if (icon.classList.contains('fa-volume-high')) {
+                icon.classList.remove('fa-volume-high');
+                icon.classList.add('fa-volume-xmark');
+            } else {
+                icon.classList.remove('fa-volume-xmark');
+                icon.classList.add('fa-volume-high');
+            }
+        }
+
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</div>
+</body>
+</html>

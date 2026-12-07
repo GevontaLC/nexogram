@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Notificaciones - Configuración</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .notif-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .notif-item { padding: 15px; border-bottom: 1px solid #dbdbdb; display: flex; justify-content: space-between; align-items: center; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-titulo { font-weight: bold; font-size: 14px; color: #262626; display: block; margin-bottom: 5px; }
+        .notif-desc { font-size: 13px; color: #8e8e8e; }
+        
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #0095f6; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .seccion-titulo { font-size: 14px; font-weight: bold; color: #8e8e8e; margin: 25px 0 10px 5px; text-transform: uppercase; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='correccion-configuracion.css') }}">
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Notificaciones</h2>
+        </div>
+
+        <h3 class="seccion-titulo">Interacciones</h3>
+        <div class="notif-box">
+            <!-- Me gusta -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Me gusta</span>
+                    <span class="notif-desc">Avisos cuando alguien le da like a tus fotos.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert('Notificaciones de Me gusta ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Comentarios -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Comentarios</span>
+                    <span class="notif-desc">Avisos de nuevos comentarios y respuestas.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert('Notificaciones de Comentarios ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Nuevos seguidores -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Nuevos seguidores</span>
+                    <span class="notif-desc">Avisos cuando alguien empieza a seguirte.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert('Notificaciones de Nuevos seguidores ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <h3 class="seccion-titulo">Mensajes y Comunicación</h3>
+        <div class="notif-box">
+            <!-- Mensajes -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Mensajes directos</span>
+                    <span class="notif-desc">Avisos de nuevos chats privados.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked onchange="alert('Notificaciones de Mensajes ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <!-- Historias -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Reacciones a historias</span>
+                    <span class="notif-desc">Avisos cuando alguien reacciona a tus historias.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert('Notificaciones de Historias ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <h3 class="seccion-titulo">Contenido nuevo</h3>
+        <div class="notif-box">
+            <!-- Reels y Publicaciones -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Nuevas publicaciones</span>
+                    <span class="notif-desc">Avisos cuando las cuentas que sigues publican.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert('Notificaciones de Publicaciones ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <!-- En vivo -->
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Transmisiones en vivo</span>
+                    <span class="notif-desc">Avisos cuando alguien que sigues empieza un directo.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert('Notificaciones de En vivo ' + (this.checked ? 'activadas' : 'desactivadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <h3 class="seccion-titulo">Otros</h3>
+        <div class="notif-box">
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Correos electrónicos</span>
+                    <span class="notif-desc">Recibir resúmenes y avisos por correo.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert('Correos ' + (this.checked ? 'activados' : 'desactivados'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="notif-item">
+                <div>
+                    <span class="notif-titulo">Pausar todas</span>
+                    <span class="notif-desc">Silenciar todas las notificaciones temporalmente.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" onchange="alert('Notificaciones ' + (this.checked ? 'pausadas' : 'reanudadas'))">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil de {{ user_info.usuario }} - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div id="app-frame">
+    <nav class="sidebar desktop-only">
+        <div class="logo">Nexogram</div>
+        <ul class="menu">
+            <li><a href="/feed"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="/buscar"><i class="fa-solid fa-magnifying-glass"></i> Búsqueda</a></li>
+            <li><a href="/explorar"><i class="fa-regular fa-compass"></i> Explorar</a></li>
+            <li><a href="/reels"><i class="fa-solid fa-clapperboard"></i> Reels</a></li>
+            <li><a href="/mensajes"><i class="fa-regular fa-comment-dots"></i> Mensajes</a></li>
+            <li><a href="/notificaciones"><i class="fa-regular fa-heart"></i> Notificaciones</a></li>
+            <li><a href="/crear"><i class="fa-regular fa-square-plus"></i> Crear publicación</a></li>
+            <li><a href="/perfil"><i class="fa-regular fa-circle-user"></i> Perfil</a></li>
+        </ul>
+        <div class="menu-bottom"><a href="/salir" style="color: red;"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></div>
+    </nav>
+
+    <main class="feed-main" style="max-width: 935px;">
+        <!-- CABECERA DEL PERFIL -->
+        <div style="display:flex; gap:40px; align-items:center; padding:30px; background:#fff; border:1px solid #dbdbdb; border-radius:12px; margin-bottom:20px;">
+            <img src="{{ user_info.foto }}" style="width:150px; height:150px; border-radius:50%; object-fit:cover; border:4px solid #ddd;">
+            <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                    <h2 style="font-size:22px;">{{ user_info.usuario }} {% if user_info.verificado %}<i class="fa-solid fa-circle-check" style="color:#0095f6; font-size:16px;"></i>{% endif %}</h2>
+                    <button style="background:#0095f6; color:white; border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Siguiendo</button>
+                    <button style="background:#efefef; border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Mensaje</button>
+                    <button style="background:none; border:none; font-size:20px; cursor:pointer;"><i class="fa-solid fa-user-plus"></i></button>
+                </div>
+                <p style="font-size:14px; color:#262626; margin-bottom:10px;"><strong>{{ user_info.nombre }}</strong></p>
+                <p style="font-size:14px; margin-bottom:15px;">{{ user_info.tipo }} · Apasionado por compartir momentos.</p>
+                <div style="display:flex; gap:30px; font-size:14px;">
+                    <span><strong>{{ publicaciones|length }}</strong> publicaciones</span>
+                    <span><strong>{{ user_info.seguidores }}</strong> seguidores</span>
+                    <span><strong>100</strong> seguidos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRID DE PUBLICACIONES -->
+        <h3 style="text-align:center; margin-bottom:20px; border-bottom:1px solid #dbdbdb; padding-bottom:10px;">PUBLICACIONES</h3>
+        <div class="grid-explorar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            {% for post in publicaciones %}
+            <div style="position:relative; aspect-ratio:1/1; overflow:hidden; border-radius:4px;">
+                <img src="{{ post.imagen }}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            {% else %}
+            <p style="text-align:center; grid-column: span 3; color:#8e8e8e;">Este usuario aún no tiene publicaciones.</p>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+</body>
+</html>

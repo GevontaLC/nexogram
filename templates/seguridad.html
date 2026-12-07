@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Contraseña y seguridad - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .seg-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .seg-item { padding: 15px; border-bottom: 1px solid #dbdbdb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .seg-item:hover { background: #fafafa; }
+        .seg-item:last-child { border-bottom: none; }
+        .seg-titulo { font-weight: bold; font-size: 14px; color: #262626; display: block; margin-bottom: 5px; }
+        .seg-desc { font-size: 13px; color: #8e8e8e; }
+        
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #0095f6; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #dbdbdb; position: relative; }
+        .modal-body { padding: 20px; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: #262626; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #262626; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 5px; background: #fafafa; outline: none; }
+        .btn-azul { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <!-- Alertas -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background:#d4edda; color:#155724; padding:15px; border-radius:5px; margin-bottom:20px; text-align:center;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Contraseña y seguridad</h2>
+        </div>
+
+        <div class="seg-box">
+            <!-- Cambiar contraseña -->
+            <div class="seg-item" onclick="abrirModal('modal-password')">
+                <div>
+                    <span class="seg-titulo">Cambiar contraseña</span>
+                    <span class="seg-desc">Actualiza tu contraseña regularmente</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+
+            <!-- Autenticación en dos pasos -->
+            <div class="seg-item">
+                <div>
+                    <span class="seg-titulo">Autenticación en dos pasos</span>
+                    <span class="seg-desc">Protege tu cuenta con un código de seguridad</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="check-2fa" onchange="toggle2FA(this)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Inicios de sesión -->
+            <div class="seg-item" onclick="abrirModal('modal-sesiones')">
+                <div>
+                    <span class="seg-titulo">Inicios de sesión</span>
+                    <span class="seg-desc">Revisar actividad sospechosa</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+            
+            <!-- Correo y teléfono -->
+            <div class="seg-item" onclick="alert('Configurar correo y teléfono de recuperación.')">
+                <div>
+                    <span class="seg-titulo">Correo y teléfono</span>
+                    <span class="seg-desc">Añade métodos de recuperación</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: CAMBIAR CONTRASEÑA -->
+    <div id="modal-password" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-password')"></i> Cambiar contraseña</div>
+            <div class="modal-body">
+                <form action="/cambiar_password" method="POST">
+                    <div class="form-group">
+                        <label>Nueva contraseña</label>
+                        <input type="password" name="nueva_password" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar nueva contraseña</label>
+                        <input type="password" name="confirmar_password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn-azul">Actualizar contraseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INICIOS DE SESIÓN -->
+    <div id="modal-sesiones" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-sesiones')"></i> Actividad reciente</div>
+            <div class="modal-body">
+                <div style="border-bottom:1px solid #efefef; padding-bottom:15px; margin-bottom:15px;">
+                    <strong style="font-size:14px;"><i class="fa-solid fa-mobile-screen"></i> iPhone 13</strong>
+                    <p style="font-size:12px; color:#8e8e8e;">Lima, Perú · Activo ahora</p>
+                    <button style="background:none; border:none; color:#0095f6; font-weight:bold; cursor:pointer; padding:0; margin-top:5px;" onclick="alert('Sesión cerrada.')">No soy yo (Cerrar)</button>
+                </div>
+                <div>
+                    <strong style="font-size:14px;"><i class="fa-solid fa-laptop"></i> Windows PC</strong>
+                    <p style="font-size:12px; color:#8e8e8e;">Lima, Perú · Hace 2 horas</p>
+                    <button style="background:none; border:none; color:#0095f6; font-weight:bold; cursor:pointer; padding:0; margin-top:5px;" onclick="alert('Sesión cerrada.')">No soy yo (Cerrar)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function toggle2FA(checkbox) {
+            if(checkbox.checked) {
+                alert("Autenticación en dos pasos ACTIVADA. Se te pedirá un código al iniciar sesión.");
+            } else {
+                alert("Autenticación en dos pasos DESACTIVADA.");
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

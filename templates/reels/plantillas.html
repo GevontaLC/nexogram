@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Plantillas de Reels</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.wrap { margin-left:245px; padding:20px; color:var(--text-color); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:15px; margin-top:15px; }
+.card { background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:10px; padding:15px; }
+.card a { display:inline-block; margin-top:10px; background:#0095f6; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:bold; }
+</style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="wrap">
+  <h2>Plantillas</h2><a href="/reels/" style="color:#0095f6;">← Volver a Reels</a>
+  <div class="grid">
+  {% for p in plantillas %}
+    <div class="card">
+      <h3>{{ p.nombre }}</h3>
+      <p>🎵 {{ p.musica }}</p>
+      <p style="font-size:12px;">{{ p.caption }}</p>
+      <a href="/reels/crear?plantilla={{ p.id }}">Usar plantilla</a>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+</body>
+</html>

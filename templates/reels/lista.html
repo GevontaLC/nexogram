@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reels</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.reels-main { margin-left:245px; display:flex; flex-direction:column; align-items:center; color:var(--text-color); }
+.reels-top { display:flex; gap:12px; align-items:center; padding:12px; flex-wrap:wrap; justify-content:center; }
+.reels-top input { padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-color); }
+.reels-top a { color:#0095f6; font-weight:bold; text-decoration:none; font-size:14px; }
+.reels-scroll { height:calc(100vh - 110px); overflow-y:scroll; scroll-snap-type:y mandatory; width:380px; }
+.reel { position:relative; height:calc(100vh - 120px); scroll-snap-align:start; background:#000; border-radius:12px; margin-bottom:10px; overflow:hidden; }
+.reel video { width:100%; height:100%; object-fit:contain; cursor:pointer; }
+.reel .info { position:absolute; left:12px; bottom:14px; right:70px; color:#fff; text-shadow:0 1px 3px #000; font-size:14px; }
+.reel .info a { color:#fff; font-weight:bold; text-decoration:none; }
+.reel .acciones { position:absolute; right:10px; bottom:14px; display:flex; flex-direction:column; gap:16px; align-items:center; }
+.reel .acciones button { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; text-shadow:0 1px 3px #000; }
+.reel .acciones span { display:block; font-size:12px; }
+.reel .acciones button.on i { color:#ff3040; }
+.reel .acciones button.guardado-on i { color:#ffd400; }
+.coms { display:none; position:absolute; left:0; right:0; bottom:0; max-height:60%; background:var(--bg-color); padding:12px; overflow-y:auto; z-index:5; }
+.coms p { font-size:13px; margin-bottom:6px; }
+.coms input { width:75%; padding:6px; background:var(--bg-secondary); color:var(--text-color); border:1px solid var(--border-color); border-radius:6px; }
+.titulo { font-weight:bold; margin:8px 0; }
+</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='reels-estilos.css') }}">
+</head>
+<body>
+{% include 'sidebar.html' %}
+<main class="reels-main">
+  <div class="reels-top">
+    <form action="/reels/buscar"><input name="q" value="{{ q or '' }}" placeholder="Buscar Reels..."></form>
+    <a href="/reels/">Ver</a>
+    <a href="/reels/crear">Crear</a>
+    <a href="/reels/plantillas">Plantillas</a>
+    <a href="/reels/borradores">Borradores</a>
+    <a href="/reels/guardados">Guardados</a>
+  </div>
+  {% if titulo %}<div class="titulo">{{ titulo }}</div>{% endif %}
+  <div class="reels-scroll">
+  {% for r in reels %}
+    <section class="reel" id="reel-{{ r.id }}">
+      <video src="{{ r.url }}" loop playsinline muted style="filter: {{ r.filtro or 'none' }}" onclick="this.paused ? this.play() : this.pause()"></video>
+      <div class="info">
+        <a href="/reels/usuario/{{ r.usuario }}">@{{ r.usuario }}</a>
+        {% if r.remix_de %}<a href="/reels/{{ r.remix_de }}"> · <i class="fa-solid fa-shuffle"></i> Remix</a>{% endif %}
+        <div>{{ r.caption }}</div>
+        {% if r.musica and r.musica != 'Sin música' %}<div><i class="fa-solid fa-music"></i> {{ r.musica }}</div>{% endif %}
+      </div>
+      <div class="acciones">
+        <button class="{{ 'on' if r.me_gusta }}" onclick="like({{ r.id }}, this)"><i class="fa-{{ 'solid' if r.me_gusta else 'regular' }} fa-heart"></i><span>{{ r.likes }}</span></button>
+        <button onclick="toggleCom({{ r.id }})"><i class="fa-regular fa-comment"></i><span id="nc-{{ r.id }}">{{ r.ncom }}</span></button>
+        <button onclick="compartir({{ r.id }})"><i class="fa-regular fa-paper-plane"></i><span>{{ r.compartidos }}</span></button>
+        <button class="{{ 'guardado-on' if r.guardado }}" onclick="guardar({{ r.id }}, this)"><i class="fa-{{ 'solid' if r.guardado else 'regular' }} fa-bookmark"></i></button>
+        <button onclick="location.href='/reels/crear?remix={{ r.id }}'" title="Remix"><i class="fa-solid fa-shuffle"></i></button>
+        <button onclick="reportar({{ r.id }})" title="Reportar"><i class="fa-regular fa-flag"></i></button>
+      </div>
+      <div class="coms" id="coms-{{ r.id }}">
+        <div id="lista-{{ r.id }}"></div>
+        <input id="txt-{{ r.id }}" placeholder="Añade un comentario...">
+        <button onclick="enviarCom({{ r.id }})" style="color:#0095f6;background:none;border:none;font-weight:bold;cursor:pointer;">Publicar</button>
+        <button onclick="toggleCom({{ r.id }})" style="background:none;border:none;color:var(--text-secondary);cursor:pointer;">Cerrar</button>
+      </div>
+    </section>
+  {% else %}
+    <p style="padding:30px;text-align:center;">No hay reels todavía. <a href="/reels/crear" style="color:#0095f6;">Crea el primero</a>.</p>
+  {% endfor %}
+  </div>
+</main>
+<script>
+async function post(url, data) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data || {})});
+  return r.json();
+}
+async function like(id, b) {
+  const d = await post('/reels/' + id + '/like');
+  b.classList.toggle('on', d.activo);
+  b.querySelector('i').className = (d.activo ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+  b.querySelector('span').innerText = d.total;
+}
+async function guardar(id, b) {
+  const d = await post('/reels/' + id + '/guardar');
+  b.classList.toggle('guardado-on', d.activo);
+  b.querySelector('i').className = (d.activo ? 'fa-solid' : 'fa-regular') + ' fa-bookmark';
+}
+async function compartir(id) {
+  const link = location.origin + '/reels/' + id;
+  try { await navigator.clipboard.writeText(link); } catch (e) {}
+  await post('/reels/' + id + '/compartir');
+  alert('Enlace copiado: ' + link);
+}
+async function cargarComs(id) {
+  const r = await fetch('/reels/' + id + '/comentarios');
+  const d = await r.json();
+  document.getElementById('lista-' + id).innerHTML = d.map(c => '<p><b>' + c.usuario + '</b> ' + c.texto.replace(/</g, '&lt;') + '</p>').join('');
+  document.getElementById('nc-' + id).innerText = d.length;
+}
+function toggleCom(id) {
+  const p = document.getElementById('coms-' + id);
+  const abrir = p.style.display !== 'block';
+  p.style.display = abrir ? 'block' : 'none';
+  if (abrir) cargarComs(id);
+}
+async function enviarCom(id) {
+  const i = document.getElementById('txt-' + id);
+  if (!i.value.trim()) return;
+  await post('/reels/' + id + '/comentarios', {texto: i.value});
+  i.value = '';
+  cargarComs(id);
+}
+async function reportar(id) {
+  const m = prompt('Motivo del reporte: spam, violencia, desnudos, acoso, otro');
+  if (!m) return;
+  await post('/reels/' + id + '/reportar', {motivo: m});
+  alert('Gracias, revisaremos este contenido.');
+}
+// Reproducir solo el reel visible
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => { const v = e.target.querySelector('video'); if (e.isIntersecting) { v.play().catch(()=>{}); } else { v.pause(); } });
+}, {threshold: 0.7});
+document.querySelectorAll('.reel').forEach(r => obs.observe(r));
+</script>
+    <script src="{{ url_for('static', filename='reels-busqueda.js') }}"></script>
+</body>
+</html>

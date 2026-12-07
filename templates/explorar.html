@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorar - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='explorar-estilos.css') }}">
+</head>
+<body>
+<div id="app-frame">
+    <nav class="sidebar desktop-only">
+        <div class="logo">Nexogram</div>
+        <ul class="menu">
+            <li><a href="/feed"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="/buscar"><i class="fa-solid fa-magnifying-glass"></i> Búsqueda</a></li>
+            <li><a href="/explorar" style="font-weight:bold;"><i class="fa-regular fa-compass"></i> Explorar</a></li>
+            <li><a href="/reels"><i class="fa-solid fa-clapperboard"></i> Reels</a></li>
+            <li><a href="/mensajes"><i class="fa-regular fa-comment-dots"></i> Mensajes</a></li>
+            <li><a href="/notificaciones"><i class="fa-regular fa-heart"></i> Notificaciones</a></li>
+            <li><a href="/crear"><i class="fa-regular fa-square-plus"></i> Crear publicación</a></li>
+        </ul>
+        <div class="menu-bottom"><a href="/salir" style="color: red;"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></div>
+    </nav>
+
+    <main class="feed-main" style="max-width: 935px;">
+        
+        <form class="explorar-busqueda" action="/buscar" method="get"><input type="search" name="q" placeholder="Buscar personas, hashtags o lugares" aria-label="Buscar" required><button type="submit">Buscar</button></form>
+        <!-- 1. CATEGORÍAS -->
+        <h3 class="seccion-titulo">Categorías</h3>
+        <div class="categorias-scroll">
+            {% for cat in ['Entretenimiento', 'Deportes', 'Música', 'Moda', 'Belleza', 'Tecnología', 'Viajes', 'Gastronomía', 'Arte', 'Videojuegos', 'Educación', 'Fotografía', 'Humor', 'Animales', 'Estilo de vida', 'Automóviles', 'Salud y bienestar'] %}
+            <div class="categoria-card">
+                <img src="https://picsum.photos/seed/{{ loop.index }}/200/200" alt="">
+                <span>{{ cat }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 2. REELS RECOMENDADOS -->
+        <h3 class="seccion-titulo" style="margin-top: 30px;">Reels recomendados</h3>
+        <div class="reels-scroll">
+            {% for reel in reels %}
+            <div class="reel-card">
+                <img src="{{ reel.imagen }}" alt="">
+                <div class="reel-overlay"><i class="fa-solid fa-play"></i> {{ reel.likes }}</div>
+                <div style="position:absolute; bottom:50px; right:10px; display:flex; flex-direction:column; gap:10px;">
+                    <a href="/explorar_like/{{ reel.id }}" style="color:white; text-decoration:none;"><i class="fa-regular fa-heart"></i></a>
+                    <a href="/explorar_guardar/{{ reel.id }}" style="color:white; text-decoration:none;"><i class="fa-regular fa-bookmark"></i></a>
+                    <a href="/explorar_compartir/{{ reel.id }}" style="color:white; text-decoration:none;"><i class="fa-regular fa-paper-plane"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 3. CUENTAS RECOMENDADAS -->
+        <h3 class="seccion-titulo" style="margin-top: 30px;">Cuentas recomendadas</h3>
+        <div class="grid-usuarios" style="flex-direction:row; flex-wrap:wrap;">
+            {% for u in usuarios_db %}
+            <div class="card-usuario" style="width:48%;">
+                <img src="{{ u.foto }}" alt="foto">
+                <div>
+                    <strong>{{ u.usuario }}</strong>
+                    <p>{{ u.nombre }}</p>
+                </div>
+                <a href="/explorar_seguir/{{ u.usuario }}" class="btn-seguir" href="/perfil_usuario/{{ u.usuario }}" style="text-decoration:none; text-align:center;">Seguir</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 4. PUBLICACIONES RECOMENDADAS CON INTERACCIÓN -->
+        <h3 class="seccion-titulo" style="margin-top: 30px;">Publicaciones recomendadas</h3>
+        <div class="grid-explorar">
+            {% for post in publicaciones %}
+            <div class="grid-item" style="position:relative;">
+                <img src="{{ post.imagen }}" alt="Post">
+                
+                <!-- Interacciones (Pasar el ratón) -->
+                <div class="grid-overlay">
+                    <a href="/explorar_like/{{ post.id }}" style="color: {% if post.liked %}#ed4956{% else %}white{% endif %}; text-decoration:none;">
+                        <i class="fa-{% if post.liked %}solid{% else %}regular{% endif %} fa-heart"></i> {{ post.likes }}
+                    </a>
+                    <a href="/explorar_guardar/{{ post.id }}" style="color:white; text-decoration:none;">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </a>
+                    <a href="/explorar_compartir/{{ post.id }}" style="color:white; text-decoration:none;" title="Compartir">
+                        <i class="fa-regular fa-paper-plane"></i>
+                    </a>
+                </div>
+
+                <!-- Control del contenido (Menú de 3 puntitos) -->
+                <div style="position:absolute; top:10px; right:10px;">
+                    <button onclick="mostrarOpciones({{ post.id }})" style="background:none; border:none; color:white; font-size:18px; cursor:pointer; text-shadow:0 1px 3px rgba(0,0,0,0.8);">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <div id="menu-opciones-{{ post.id }}" style="display:none; position:absolute; right:0; top:20px; background:white; border:1px solid #dbdbdb; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); width:200px; z-index:100;">
+                        <a href="/explorar_no_interesa/{{ post.id }}" style="display:block; padding:12px; text-decoration:none; color:#262626; font-size:14px;">No me interesa</a>
+                        <a href="/explorar_ocultar/{{ post.id }}" style="display:block; padding:12px; text-decoration:none; color:#262626; font-size:14px;">Ocultar publicación</a>
+                        <a href="/explorar_reporte/{{ post.id }}" style="display:block; padding:12px; text-decoration:none; color:red; font-size:14px;">Reportar</a>
+                        <a href="#" style="display:block; padding:12px; text-decoration:none; color:#262626; font-size:14px;">Silenciar cuenta</a>
+                        <a href="#" style="display:block; padding:12px; text-decoration:none; color:#262626; font-size:14px;">Bloquear usuario</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script>
+        function mostrarOpciones(id) {
+            let menu = document.getElementById('menu-opciones-' + id);
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.grid-item')) {
+                document.querySelectorAll('[id^="menu-opciones-"]').forEach(m => m.style.display = 'none');
+            }
+        });
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    alert("{{ message }}");
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </script>
+</div>
+    <script src="{{ url_for('static', filename='explorar-opciones.js') }}"></script>
+</body>
+</html>

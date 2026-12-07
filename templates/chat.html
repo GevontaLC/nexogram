@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat con {{ chat.usuario }} - Nexogram</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            display: block !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+            background: #fff !important;
+            color: #262626 !important;
+        }
+
+        #app-frame {
+            display: block !important;
+            width: 100% !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #fff !important;
+        }
+
+        .chat {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-left: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+
+        .chat-cabecera {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .chat-cabecera a,
+        .chat-cabecera strong {
+            color: #262626 !important;
+            text-decoration: none;
+        }
+
+        .atras {
+            font-size: 20px;
+            padding: 8px;
+        }
+
+        .foto-perfil {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ddd;
+        }
+
+        .contenido-chat {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .perfil-chat {
+            text-align: center;
+            padding: 12px 0 30px;
+        }
+
+        .perfil-chat img {
+            width: 80px;
+            height: 80px;
+        }
+
+        .perfil-chat strong {
+            display: block;
+            margin-top: 8px;
+            color: #262626 !important;
+        }
+
+        .perfil-chat a {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #efefef;
+            color: #262626 !important;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .mensaje-fila {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .mensaje-fila.enviado {
+            align-items: flex-end;
+        }
+
+        .burbuja {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            background: #efefef;
+            color: #262626;
+            overflow-wrap: anywhere;
+        }
+
+        .enviado .burbuja {
+            background: #0095f6;
+            color: #fff;
+        }
+
+        .hora {
+            font-size: 11px;
+            margin-top: 4px;
+            color: #777 !important;
+        }
+
+        .formulario-chat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 18px;
+            border-top: 1px solid #eee;
+            background: #fff;
+        }
+
+        .formulario-chat input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #ddd !important;
+            border-radius: 25px;
+            background: #fff !important;
+            color: #262626 !important;
+            font-size: 14px;
+        }
+
+        .formulario-chat input::placeholder {
+            color: #777 !important;
+        }
+
+        .formulario-chat button {
+            border: 0;
+            background: none;
+            color: #0095f6;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<div id="app-frame">
+    <main class="chat">
+        <header class="chat-cabecera">
+            <a class="atras" href="/mensajes" aria-label="Volver a mensajes">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            <img class="foto-perfil" src="{{ chat.foto }}" alt="">
+
+            <a href="{{ url_for('perfil_usuario', nombre_usuario=chat.usuario) }}">
+                <strong>{{ chat.usuario }}</strong>
+            </a>
+        </header>
+
+        <div class="contenido-chat" id="contenido-chat">
+            <div class="perfil-chat">
+                <img class="foto-perfil" src="{{ chat.foto }}" alt="">
+                <strong>{{ chat.usuario }}</strong>
+                <a href="{{ url_for('perfil_usuario', nombre_usuario=chat.usuario) }}">
+                    Ver perfil
+                </a>
+            </div>
+
+            {% for m in chat.mensajes %}
+            <div class="mensaje-fila {% if m.de == 'yo' %}enviado{% endif %}">
+                <div class="burbuja">{{ m.texto }}</div>
+                <span class="hora">{{ m.hora }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form class="formulario-chat"
+              action="{{ url_for('enviar_mensaje', chat_id=chat.id) }}"
+              method="POST">
+            <input type="text" name="texto"
+                   placeholder="Escribe un mensaje..." required>
+            <button type="submit">Enviar</button>
+        </form>
+    </main>
+</div>
+
+<script>
+    const area = document.getElementById('contenido-chat');
+    area.scrollTop = area.scrollHeight;
+</script>
+    <script src="{{ url_for('static', filename='chat-pruebas.js') }}"></script>
+    <script src="{{ url_for('static', filename='chat-orden.js') }}"></script>
+    <script src="{{ url_for('static', filename='chat-lista-emojis.js') }}"></script>
+    <script src="{{ url_for('static', filename='chat-opciones-cabecera.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Centro de Cuentas - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cc-box { background: white; border: 1px solid #dbdbdb; border-radius: 8px; margin-top: 20px; overflow: hidden; }
+        .cc-item { padding: 15px; border-bottom: 1px solid #dbdbdb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .cc-item:hover { background: #fafafa; }
+        .cc-item:last-child { border-bottom: none; }
+        .cc-titulo { font-weight: bold; font-size: 14px; color: #262626; display: block; margin-bottom: 5px; }
+        .cc-desc { font-size: 13px; color: #8e8e8e; }
+        
+        /* Modales */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 400px; overflow: hidden; }
+        .modal-header { padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #dbdbdb; position: relative; }
+        .modal-body { padding: 20px; }
+        .close-btn { position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 18px; color: #262626; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #262626; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #dbdbdb; border-radius: 5px; background: #fafafa; outline: none; }
+        .btn-azul { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='correccion-configuracion.css') }}">
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+    
+    <main class="feed-main" style="max-width: 600px; margin-left: 245px; padding: 20px;">
+        
+        <!-- Alertas de éxito -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background:#d4edda; color:#155724; padding:15px; border-radius:5px; margin-bottom:20px; text-align:center;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
+            <a href="/configuracion" style="color:#262626; text-decoration:none; font-size:20px;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Centro de cuentas</h2>
+        </div>
+
+        <div class="cc-box">
+            <!-- Información personal -->
+            <div class="cc-item" onclick="abrirModal('modal-info')">
+                <div>
+                    <span class="cc-titulo">Información personal</span>
+                    <span class="cc-desc">Nombre, correo, teléfono</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+
+            <!-- Contraseña -->
+            <div class="cc-item" onclick="abrirModal('modal-password')">
+                <div>
+                    <span class="cc-titulo">Contraseña</span>
+                    <span class="cc-desc">Cambiar contraseña</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+
+            <!-- Sesiones -->
+            <div class="cc-item" onclick="abrirModal('modal-sesiones')">
+                <div>
+                    <span class="cc-titulo">Sesiones</span>
+                    <span class="cc-desc">Dispositivos conectados</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:#8e8e8e;"></i>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: INFORMACIÓN PERSONAL -->
+    <div id="modal-info" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-info')"></i> Información personal</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" value="Tu Nombre Completo">
+                </div>
+                <div class="form-group">
+                    <label>Correo electrónico</label>
+                    <input type="email" value="{{ usuario }}">
+                </div>
+                <button class="btn-azul" onclick="cerrarModal('modal-info')">Guardar cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CAMBIAR CONTRASEÑA (Ahora envía los datos a Python) -->
+    <div id="modal-password" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-password')"></i> Cambiar contraseña</div>
+            <div class="modal-body">
+                <!-- FORMULARIO REAL -->
+                <form action="/cambiar_password" method="POST">
+        <input type="hidden" name="token_seguridad"
+               value="{{ token_seguridad_formulario() }}">
+
+                    <div class="form-group">
+                        <label>Contraseña actual</label>
+                        <input type="password" name="password_actual" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nueva contraseña</label>
+                        <!-- Aquí está el nombre 'nueva_password' que Python va a leer -->
+                        <input type="password" name="nueva_password" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirmar nueva contraseña</label>
+                        <input type="password" name="confirmar_password" required>
+                    </div>
+                    <button type="submit" class="btn-azul">Actualizar contraseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SESIONES -->
+    <div id="modal-sesiones" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header"><i class="fa-solid fa-arrow-left close-btn" onclick="cerrarModal('modal-sesiones')"></i> Dispositivos conectados</div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #efefef; padding-bottom:15px; margin-bottom:15px;">
+                    <div>
+                        <strong style="font-size:14px;"><i class="fa-solid fa-mobile-screen"></i> iPhone 13</strong>
+                        <p style="font-size:12px; color:#8e8e8e;">Lima, Perú · Activo ahora</p>
+                    </div>
+                    <button style="background:none; border:none; color:#0095f6; font-weight:bold; cursor:pointer;" onclick="alert('Sesión cerrada.')">Cerrar</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="font-size:14px;"><i class="fa-solid fa-laptop"></i> Windows PC</strong>
+                        <p style="font-size:12px; color:#8e8e8e;">Lima, Perú · Hace 2 horas</p>
+                    </div>
+                    <button style="background:none; border:none; color:#0095f6; font-weight:bold; cursor:pointer;" onclick="alert('Sesión cerrada.')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</div>
+</body>
+</html>

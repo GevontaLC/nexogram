@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mensajes - Nexogram</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: #262626;
+            font-family: Arial, sans-serif;
+        }
+
+        .pagina {
+            max-width: 1200px;
+            min-height: 100vh;
+            margin: 0 auto;
+            display: flex;
+            border-left: 1px solid #e5e5e5;
+            border-right: 1px solid #e5e5e5;
+        }
+
+        .bandeja {
+            width: 350px;
+            flex: 0 0 350px;
+            min-width: 0;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bandeja-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .bandeja-cabecera strong {
+            font-size: 19px;
+        }
+
+        .volver {
+            display: inline-block;
+            color: #555;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .nuevo-icono {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            color: #262626;
+        }
+
+        .nuevo-icono svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .selector {
+            display: none;
+            padding: 16px 18px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .selector.abierto {
+            display: block;
+        }
+
+        .selector label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .selector select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            color: #262626;
+            font-size: 14px;
+        }
+
+        .boton-azul {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #0095f6;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton-azul:hover {
+            background: #1877d2;
+        }
+
+        .titulo-lista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 18px 10px;
+            font-size: 16px;
+        }
+
+        .lista {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .chat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 18px;
+            color: #262626;
+            text-decoration: none;
+        }
+
+        .chat:hover {
+            background: #f2f2f2;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            flex: 0 0 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e7e7e7;
+            color: #555;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .chat-texto {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-texto strong {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .chat-texto span {
+            display: block;
+            margin-top: 5px;
+            color: #777;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sin-chats {
+            padding: 16px 18px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .bienvenida {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .icono-mensaje {
+            width: 90px;
+            height: 90px;
+            border: 2px solid #262626;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icono-mensaje svg {
+            width: 46px;
+            height: 46px;
+        }
+
+        .bienvenida h1 {
+            margin: 20px 0 8px;
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        .bienvenida p {
+            max-width: 350px;
+            margin: 0;
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 700px) {
+            .pagina {
+                display: block;
+                border: 0;
+            }
+
+            .bandeja {
+                width: 100%;
+                min-height: 100vh;
+                border: 0;
+            }
+
+            .bienvenida {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="pagina">
+
+    <aside class="bandeja">
+        <header class="bandeja-cabecera">
+            <div>
+                <a class="volver" href="/feed">← Volver a Inicio</a>
+                <div><strong>Nexogram</strong></div>
+            </div>
+
+            <button class="nuevo-icono"
+                    type="button"
+                    id="abrir-nuevo"
+                    aria-label="Iniciar conversación"
+                    aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                    <path d="M16 4l4 4M10 14l-1 4 4-1 7-7a2.8 2.8 0 0 0-4-4z"/>
+                </svg>
+            </button>
+        </header>
+
+        <div id="selector" class="selector">
+            {% if contactos %}
+            <form action="{{ url_for('nuevo_chat_real') }}" method="POST">
+                <input type="hidden" name="token" value="{{ token }}">
+
+                <label for="contacto">Elige una cuenta</label>
+
+                <select id="contacto" name="contacto_id" required>
+                    {% for contacto in contactos %}
+                    <option value="{{ contacto.id }}">
+                        {{ contacto.nombre }} · cuenta {{ contacto.id }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button class="boton-azul" type="submit">Abrir chat</button>
+            </form>
+            {% else %}
+            <p>No hay otras cuentas registradas todavía.</p>
+            {% endif %}
+        </div>
+
+        <div class="titulo-lista">
+            <strong>Mensajes</strong>
+        </div>
+
+        <div class="lista">
+            {% for chat in chats %}
+            <a class="chat" href="{{ url_for('chat', chat_id=chat.id) }}">
+                <div class="avatar">{{ chat.nombre[:1] | upper }}</div>
+                <div class="chat-texto">
+                    <strong>{{ chat.nombre }}</strong>
+                    <span>{{ chat.ultimo or 'Conversación nueva' }}</span>
+                </div>
+            </a>
+            {% else %}
+            <p class="sin-chats">
+                Todavía no tienes conversaciones. Pulsa el botón de arriba
+                para iniciar una.
+            </p>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <section class="bienvenida">
+        <div class="icono-mensaje" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2 10 14"/>
+                <path d="M22 2 15 22l-5-8-8-5 20-7z"/>
+            </svg>
+        </div>
+
+        <h1>Tus mensajes</h1>
+        <p>Envía mensajes a otra cuenta registrada en Nexogram.</p>
+        <button class="boton-azul" type="button" id="enviar-mensaje">
+            Enviar mensaje
+        </button>
+    </section>
+
+</div>
+
+<script>
+    const selector = document.getElementById('selector');
+    const abrirNuevo = document.getElementById('abrir-nuevo');
+    const enviarMensaje = document.getElementById('enviar-mensaje');
+
+    function abrirSelector() {
+        selector.classList.add('abierto');
+        abrirNuevo.setAttribute('aria-expanded', 'true');
+
+        const contacto = document.getElementById('contacto');
+        if (contacto) contacto.focus();
+    }
+
+    abrirNuevo.addEventListener('click', function () {
+        const abierto = selector.classList.toggle('abierto');
+        abrirNuevo.setAttribute('aria-expanded', String(abierto));
+    });
+
+    enviarMensaje.addEventListener('click', abrirSelector);
+</script>
+
+<script defer src="{{ url_for('static', filename='avisos-mensajes.js') }}"></script>
+</body>
+</html>

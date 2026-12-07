@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-color); border-radius: 12px; width: 100%; max-width: 500px; overflow: hidden; border: 1px solid var(--border-color); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border-color); color: var(--text-color); font-weight: bold; font-size: 16px; }
+        .modal-body { padding: 20px; color: var(--text-color); max-height: 75vh; overflow-y: auto; }
+        .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-color); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; color: var(--text-color); }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-color); outline: none; font-family: inherit; font-size: 14px; }
+        .form-group textarea { height: 80px; resize: none; }
+        .btn-guardar { background: #0095f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; margin-top: 10px; }
+        
+        /* Zona de arrastrar archivos */
+        .drop-zone { border: 2px dashed var(--border-color); border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; background: var(--bg-secondary); margin-bottom: 20px; transition: background 0.2s; }
+        .drop-zone:hover { background: var(--border-color); }
+        .drop-zone i { font-size: 40px; color: var(--text-secondary); margin-bottom: 10px; }
+        .drop-zone p { font-size: 14px; font-weight: bold; color: var(--text-color); }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+
+    <main class="feed-main" style="max-width: 935px; margin-left: 245px; padding: 20px;">
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background:#d4edda; color:#155724; padding:15px; border-radius:5px; margin-bottom:20px; text-align:center; font-weight:bold;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- CABECERA DEL PERFIL -->
+        <div class="perfil-header" style="display:flex; gap:40px; align-items:center; padding:30px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:12px; margin-bottom:20px;">
+            <img src="{{ session.get('perfil_foto', perfil.foto) }}" style="width:150px; height:150px; border-radius:50%; object-fit:cover; border:4px solid var(--border-color);">
+            <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                    <h2 style="font-size:22px; color:var(--text-color);">{{ session.get('usuario', perfil.usuario) }}</h2>
+                    <button onclick="abrirModal()" style="background:var(--bg-secondary); border:1px solid var(--border-color); color:var(--text-color); padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">Editar perfil</button>
+                </div>
+                <p style="font-size:14px; color:var(--text-color); margin-bottom:10px;"><strong>{{ session.get('perfil_nombre', perfil.nombre) }}</strong></p>
+                <p style="font-size:14px; margin-bottom:15px; color:var(--text-color);">{{ session.get('perfil_biografia', perfil.biografia) }}</p>
+                <div style="display:flex; gap:30px; font-size:14px; color:var(--text-color);">
+                    <span><strong>{{ perfil.publicaciones_count }}</strong> publicaciones</span>
+                    <span><strong>{{ perfil.seguidores }}</strong> seguidores</span>
+                    <span><strong>{{ perfil.seguidos }}</strong> seguidos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑAS -->
+        <div style="display:flex; justify-content:center; gap:40px; border-bottom:1px solid var(--border-color); margin-bottom:20px;">
+            <a href="#" style="text-decoration:none; color:var(--text-color); font-weight:bold; border-bottom:1px solid var(--text-color); padding-bottom:10px;">PUBLICACIONES</a>
+        </div>
+
+        <div class="grid-explorar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            {% for post in perfil.publicaciones %}
+            <div style="position:relative; aspect-ratio:1/1; overflow:hidden; border-radius:4px;">
+                <img src="{{ post.imagen }}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- MODAL DE EDICIÓN CON ZONA DE ARRASTRAR -->
+    <div id="modal-editar" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>Editar perfil</span>
+                <button class="close-btn" onclick="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- IMPORTANTE: enctype="multipart/form-data" para que funcione la subida -->
+                <form action="/editar_perfil" method="POST" enctype="multipart/form-data">
+                    
+                    <!-- ZONA DE ARRASTRAR ARCHIVOS -->
+                    <div class="drop-zone" onclick="document.getElementById('file-input').click()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Selecciona una foto</p>
+                        <p style="font-size:12px; color:var(--text-secondary); font-weight:normal;">o arrastra el archivo aquí</p>
+                        <!-- Input oculto para que Python reciba el archivo -->
+                        <input type="file" id="file-input" name="foto_archivo" accept="image/*" style="display:none;" onchange="mostrarNombreArchivo(this)">
+                    </div>
+                    <p id="nombre-archivo" style="text-align:center; color:#0095f6; font-size:12px; margin-bottom:15px;"></p>
+
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" name="nombre" value="{{ session.get('perfil_nombre', perfil.nombre) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre de usuario</label>
+                        <input type="text" name="usuario" value="{{ session.get('usuario', perfil.usuario) }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Biografía</label>
+                        <textarea name="biografia">{{ session.get('perfil_biografia', perfil.biografia) }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-guardar">Guardar cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal() { document.getElementById('modal-editar').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('modal-editar').style.display = 'none'; }
+
+        // Función para mostrar el nombre del archivo seleccionado
+        function mostrarNombreArchivo(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('nombre-archivo').innerText = "Archivo seleccionado: " + input.files[0].name;
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

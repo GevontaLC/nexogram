@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar - Nexogram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .buscador-container { position: relative; margin-bottom: 20px; }
+        .buscador-container input { width: 100%; padding: 15px 40px 15px 20px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-secondary); font-size: 16px; outline: none; color: var(--text-color); }
+        .btn-limpiar { position: absolute; right: 15px; top: 15px; background: none; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; display: none; }
+        
+        .sugerencias-box { position: absolute; top: 55px; left: 0; right: 0; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; overflow: hidden; }
+        .sugerencia-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-color); border-bottom: 1px solid var(--border-color); }
+        .sugerencia-item:hover { background: var(--bg-secondary); }
+
+        .historial-container { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .historial-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 14px; color: var(--text-color); }
+        .historial-item:last-child { border-bottom: none; }
+        .historial-item span { cursor: pointer; }
+        .historial-item .btn-borrar { color: #ed4956; font-size: 16px; }
+
+        /* TABS FUNCIONALES */
+        .categorias-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; overflow-x: auto; }
+        .tab { padding-bottom: 10px; cursor: pointer; font-weight: bold; font-size: 14px; color: var(--text-secondary); white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab.active { color: var(--text-color); border-bottom: 2px solid var(--text-color); }
+        .tab:hover { color: var(--text-color); }
+
+        .seccion-titulo { font-size: 16px; font-weight: bold; margin: 25px 0 15px; color: var(--text-color); }
+        
+        .card-usuario { display: flex; align-items: center; gap: 15px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 10px; }
+        .card-usuario img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+        .card-usuario div { flex: 1; }
+        .card-usuario strong { color: var(--text-color); font-size: 14px; display: flex; align-items: center; gap: 5px;}
+        .card-usuario p { font-size: 13px; color: var(--text-secondary); }
+        
+        .tag-pill { display: inline-block; background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-color); padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 14px; margin: 0 5px 10px 0; }
+        .tag-pill:hover { background: var(--border-color); }
+
+        .grid-explorar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 20px;}
+        .grid-item img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 4px; }
+        
+        /* Clases para ocultar secciones */
+        .oculto { display: none !important; }
+    </style>
+</head>
+<body>
+<div id="app-frame">
+    {% include 'sidebar.html' %}
+
+    <main class="feed-main" style="max-width: 935px; margin-left: 245px; padding: 20px;">
+        
+        <!-- BARRA DE BÚSQUEDA -->
+        <div class="buscador-container">
+            <form action="/buscar" method="GET" id="form-buscar">
+                <input type="text" name="q" id="input-busqueda" placeholder="Buscar usuarios, publicaciones, hashtags o lugares..." value="{{ busqueda }}" autocomplete="off" oninput="mostrarBotonLimpiar()">
+                <button type="button" class="btn-limpiar" id="btn-limpiar" onclick="limpiarBusqueda()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </form>
+            <div id="sugerencias-box" class="sugerencias-box"></div>
+        </div>
+
+        <!-- RESULTADOS DE BÚSQUEDA -->
+        {% if busqueda %}
+            <div class="categorias-tabs">
+                <div class="tab active" onclick="filtrarResultados('todo', this)">Todo</div>
+                <div class="tab" onclick="filtrarResultados('cuentas', this)">Cuentas</div>
+                <div class="tab" onclick="filtrarResultados('hashtags', this)">Hashtags</div>
+                <div class="tab" onclick="filtrarResultados('lugares', this)">Lugares</div>
+            </div>
+
+            <!-- USUARIOS -->
+            {% if usuarios %}
+            <div id="seccion-cuentas">
+                <h3 class="seccion-titulo">👤 Cuentas</h3>
+                {% for u in usuarios %}
+                <div class="card-usuario">
+                    <img src="{{ u.foto }}" alt="foto">
+                    <div>
+                        <strong>{{ u.usuario }} {% if u.verificado %}<i class="fa-solid fa-circle-check" style="color:#0095f6; font-size:14px;"></i>{% endif %}</strong>
+                        <p>{{ u.nombre }} · {{ u.tipo }} · {{ u.seguidores }} seguidores</p>
+                    </div>
+                    <a href="/perfil_usuario/{{ u.usuario }}" class="btn-seguir" style="text-decoration:none; padding:6px 12px; background:#efefef; color:#262626; border-radius:5px; font-weight:bold; font-size:12px;">Ver perfil</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div id="seccion-cuentas" class="oculto"></div>
+            {% endif %}
+
+            <!-- HASHTAGS -->
+            {% if hashtags %}
+            <div id="seccion-hashtags">
+                <h3 class="seccion-titulo">#️⃣ Hashtags</h3>
+                <div>
+                    {% for tag in hashtags %}<a href="/buscar?q={{ tag[1:] }}" class="tag-pill">{{ tag }}</a>{% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div id="seccion-hashtags" class="oculto"></div>
+            {% endif %}
+
+            <!-- LUGARES -->
+            {% if lugares %}
+            <div id="seccion-lugares">
+                <h3 class="seccion-titulo">📍 Lugares</h3>
+                <div>
+                    {% for lugar in lugares %}<a href="/buscar?q={{ lugar }}" class="tag-pill">{{ lugar }}</a>{% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div id="seccion-lugares" class="oculto"></div>
+            {% endif %}
+
+            <!-- PUBLICACIONES -->
+            {% if posts %}
+            <div id="seccion-posts">
+                <h3 class="seccion-titulo">📸 Publicaciones</h3>
+                <div class="grid-explorar">
+                    {% for post in posts %}
+                    <div class="grid-item"><img src="{{ post.imagen }}" alt="Post"></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div id="seccion-posts" class="oculto"></div>
+            {% endif %}
+
+            {% if not usuarios and not hashtags and not lugares and not posts %}
+                <p style="color:var(--text-secondary); text-align:center; margin-top:30px;">No se encontraron resultados para "{{ busqueda }}".</p>
+            {% endif %}
+        
+        {% else %}
+            <!-- HISTORIAL -->
+            <div class="historial-container">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <h3 style="font-size:16px; font-weight:bold; color:var(--text-color);">Búsquedas recientes</h3>
+                    <span style="color:#0095f6; cursor:pointer; font-size:14px; font-weight:bold;" onclick="borrarTodoHistorial()">Borrar todo</span>
+                </div>
+                <div id="lista-historial"></div>
+            </div>
+        {% endif %}
+    </main>
+
+    <script>
+        // --- FILTRAR POR PESTAÑAS ---
+        function filtrarResultados(categoria, element) {
+            // 1. Cambiar el estilo de las pestañas
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+
+            // 2. Ocultar todas las secciones al principio
+            let secciones = ['seccion-cuentas', 'seccion-hashtags', 'seccion-lugares', 'seccion-posts'];
+            secciones.forEach(id => {
+                let sec = document.getElementById(id);
+                if(sec) sec.classList.add('oculto');
+            });
+
+            // 3. Mostrar las secciones según la pestaña seleccionada
+            if (categoria === 'todo') {
+                secciones.forEach(id => {
+                    let sec = document.getElementById(id);
+                    if(sec) sec.classList.remove('oculto');
+                });
+            } else if (categoria === 'cuentas') {
+                document.getElementById('seccion-cuentas')?.classList.remove('oculto');
+            } else if (categoria === 'hashtags') {
+                document.getElementById('seccion-hashtags')?.classList.remove('oculto');
+                document.getElementById('seccion-lugares')?.classList.remove('oculto'); // Los lugares también son etiquetas
+            } else if (categoria === 'lugares') {
+                document.getElementById('seccion-lugares')?.classList.remove('oculto');
+            }
+        }
+
+        // --- RESTO DE FUNCIONES (Autocompletado, Historial, etc.) ---
+        const todosUsuarios = {{ todos_usuarios | tojson }};
+        const todosTags = {{ todos_tags | tojson }};
+        const todosLugares = {{ todos_lugares | tojson }};
+        const input = document.getElementById('input-busqueda');
+        const box = document.getElementById('sugerencias-box');
+
+        input.addEventListener('input', function() {
+            let valor = this.value.toLowerCase();
+            box.innerHTML = '';
+            if (valor.length > 0) {
+                let uMatch = todosUsuarios.filter(u => u.usuario.toLowerCase().includes(valor));
+                let tMatch = todosTags.filter(t => t.toLowerCase().includes(valor));
+                let lMatch = todosLugares.filter(l => l.toLowerCase().includes(valor));
+                if (uMatch.length || tMatch.length || lMatch.length) {
+                    box.style.display = 'block';
+                    uMatch.forEach(u => box.innerHTML += `<div class="sugerencia-item" onclick="irABuscar('${u.usuario}')">👤 ${u.usuario}</div>`);
+                    tMatch.forEach(t => box.innerHTML += `<div class="sugerencia-item" onclick="irABuscar('${t}')">#️⃣ ${t}</div>`);
+                    lMatch.forEach(l => box.innerHTML += `<div class="sugerencia-item" onclick="irABuscar('${l}')">📍 ${l}</div>`);
+                } else { box.style.display = 'none'; }
+            } else { box.style.display = 'none'; }
+        });
+
+        function irABuscar(texto) { input.value = texto; document.getElementById('form-buscar').submit(); }
+        function mostrarBotonLimpiar() { document.getElementById('btn-limpiar').style.display = input.value.length > 0 ? 'block' : 'none'; }
+        function limpiarBusqueda() { input.value = ''; document.getElementById('btn-limpiar').style.display = 'none'; box.style.display = 'none'; input.focus(); }
+
+        function guardarBusqueda() {
+            let valor = input.value.trim();
+            if (valor) {
+                let historial = JSON.parse(localStorage.getItem('historial_insta')) || [];
+                historial = historial.filter(h => h.toLowerCase() !== valor.toLowerCase());
+                historial.unshift(valor);
+                localStorage.setItem('historial_insta', JSON.stringify(historial.slice(0, 6)));
+            }
+        }
+        document.getElementById('form-buscar').addEventListener('submit', guardarBusqueda);
+
+        function cargarHistorial() {
+            let lista = document.getElementById('lista-historial');
+            if (lista) {
+                let historial = JSON.parse(localStorage.getItem('historial_insta')) || [];
+                if (historial.length === 0) {
+                    lista.innerHTML = '<p style="color:var(--text-secondary); font-size:14px;">No hay búsquedas recientes.</p>';
+                } else {
+                    historial.forEach((item, index) => {
+                        lista.innerHTML += `<div class="historial-item"><span onclick="irABuscar('${item}')"><i class="fa-solid fa-clock" style="color:var(--text-secondary); margin-right:10px;"></i> ${item}</span> <span class="btn-borrar" onclick="borrarItemHistorial(${index})"><i class="fa-solid fa-xmark"></i></span></div>`;
+                    });
+                }
+            }
+        }
+        function borrarItemHistorial(index) { let h = JSON.parse(localStorage.getItem('historial_insta')) || []; h.splice(index, 1); localStorage.setItem('historial_insta', JSON.stringify(h)); cargarHistorial(); }
+        function borrarTodoHistorial() { localStorage.removeItem('historial_insta'); cargarHistorial(); }
+
+        cargarHistorial();
+        mostrarBotonLimpiar();
+        document.addEventListener('click', function(e) { if (!document.querySelector('.buscador-container').contains(e.target)) box.style.display = 'none'; });
+    </script>
+</div>
+</body>
+</html>

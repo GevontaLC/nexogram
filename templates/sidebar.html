@@ -1,0 +1,63 @@
+<nav class="sidebar desktop-only">
+    <div class="logo">Nexogram</div>
+    <ul class="menu">
+        <li><a href="/feed"><i class="fa-solid fa-house"></i> Inicio</a></li>
+        <li><a href="/buscar"><i class="fa-solid fa-magnifying-glass"></i> Búsqueda</a></li>
+        <li><a href="/explorar"><i class="fa-regular fa-compass"></i> Explorar</a></li>
+        <li><a href="/reels"><i class="fa-solid fa-clapperboard"></i> Reels</a></li>
+        <li><a href="/mensajes"><i class="fa-regular fa-comment-dots"></i> Mensajes</a></li>
+        <li><a href="/notificaciones"><i class="fa-regular fa-heart"></i> Notificaciones</a></li>
+        <li><a href="/crear"><i class="fa-regular fa-square-plus"></i> Crear publicación</a></li>
+        <li><a href="/perfil"><i class="fa-regular fa-circle-user"></i> Perfil</a></li>
+    </ul>
+    
+    <div class="menu-bottom" style="position: relative;">
+        <a href="#" onclick="toggleMenuOpciones(event)" style="display:flex; align-items:center; padding:12px; text-decoration:none; color:inherit; font-size:16px; border-radius:8px;">
+            <i class="fa-solid fa-bars" style="font-size:22px; margin-right:15px; width:25px;"></i> Más opciones
+        </a>
+        
+        <div id="menu-opciones" style="display:none; position:absolute; bottom: 100%; left: 0; width: 260px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:12px; box-shadow: 0 -4px 12px rgba(0,0,0,0.15); z-index:1000; margin-bottom:10px; overflow:hidden;">
+            <a href="/configuracion" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">⚙️ Configuración</a>
+            <a href="/tu_actividad" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">📊 Tu actividad</a>
+            <a href="/guardado" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">🔖 Guardado</a>
+            
+            <a href="#" onclick="toggleModoOscuro(event)" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color); font-weight:bold;">
+                🌙 Cambiar apariencia
+            </a>
+            
+            <!-- ENLACES CORREGIDOS -->
+            <a href="/reportar" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">🚩 Reportar un problema</a>
+            <a href="/meta_verified" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">💎 Meta Verified</a>
+            <a href="/cambiar_cuenta" style="display:block; padding:12px 15px; text-decoration:none; color:var(--text-color); font-size:14px; border-bottom:1px solid var(--border-color);">👥 Cambiar de cuenta</a>
+            <a href="/salir" style="display:block; padding:12px 15px; text-decoration:none; color:red; font-size:14px; font-weight:bold;">🚪 Cerrar sesión</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+    function toggleMenuOpciones(event) {
+        event.preventDefault();
+        let menu = document.getElementById('menu-opciones');
+        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
+
+    document.addEventListener('click', function(event) {
+        let menu = document.getElementById('menu-opciones');
+        let btn = document.querySelector('.menu-bottom a');
+        if (menu && !menu.contains(event.target) && !btn.contains(event.target)) {
+            menu.style.display = 'none';
+        }
+    });
+
+    function toggleModoOscuro(event) {
+        event.preventDefault();
+        document.body.classList.toggle('modo-oscuro');
+        if (document.body.classList.contains('modo-oscuro')) { localStorage.setItem('tema', 'oscuro'); } 
+        else { localStorage.setItem('tema', 'claro'); }
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+        if (localStorage.getItem('tema') === 'oscuro') { document.body.classList.add('modo-oscuro'); }
+    });
+</script>
+
+<script defer src="{{ url_for('static', filename='avisos-mensajes.js') }}"></script>
