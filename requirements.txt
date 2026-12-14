@@ -4,3 +4,5 @@ Werkzeug
 Jinja2
 mutagen
 Pillow
+psycopg2-binary
+SQLAlchemy
