@@ -356,6 +356,28 @@ def editar_perfil():
         flash("¡Perfil actualizado con éxito!")
         return redirect(url_for("perfil"))
     return redirect(url_for("perfil"))
+
+@app.route("/api/mensajes/<string:otro_usuario>")
+def api_mensajes(otro_usuario):
+    if 'usuario' not in session: return {"error": "no auth"}, 401
+    conn = get_db(); c = conn.cursor()
+    c.execute("""SELECT de_usuario, texto, fecha FROM mensajes 
+                 WHERE (de_usuario = %s AND para_usuario = %s) OR (de_usuario = %s AND para_usuario = %s)
+                 ORDER BY id ASC""", (session['usuario'], otro_usuario, otro_usuario, session['usuario']))
+    msgs = [{"de": r[0], "texto": r[1], "hora": r[2]} for r in c.fetchall()]
+    conn.close()
+    return {"mensajes": msgs}
+
+@app.route("/api/mensajes/<string:otro_usuario>")
+def api_mensajes(otro_usuario):
+    if 'usuario' not in session: return {"error": "no auth"}, 401
+    conn = get_db(); c = conn.cursor()
+    c.execute("""SELECT de_usuario, texto, fecha FROM mensajes 
+                 WHERE (de_usuario = %s AND para_usuario = %s) OR (de_usuario = %s AND para_usuario = %s)
+                 ORDER BY id ASC""", (session['usuario'], otro_usuario, otro_usuario, session['usuario']))
+    msgs = [{"de": r[0], "texto": r[1], "hora": r[2]} for r in c.fetchall()]
+    conn.close()
+    return {"mensajes": msgs}
 @app.route("/salir")
 def salir(): session.pop('usuario', None); return redirect(url_for("login"))
 
