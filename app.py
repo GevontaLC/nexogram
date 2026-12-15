@@ -145,7 +145,11 @@ def feed():
             "comentarios": coments, "etiquetas": [], "liked": False, "guardado": False, "tipo": "foto"
         })
     conn.close()
-    return render_template("index.html", publicaciones=publicaciones_db, historias=historias, sugerencias=sugerencias, usuario=session['usuario'])
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT usuario, imagen FROM historias ORDER BY id DESC LIMIT 10")
+    historias_db = [{"usuario": r[0], "foto": r[1], "visto": False} for r in c.fetchall()]
+    conn.close()
+    return render_template("index.html", publicaciones=publicaciones_db, historias=historias_db, sugerencias=sugerencias, usuario=session["usuario"])
 
 @app.route("/crear", methods=["GET", "POST"])
 def crear():
@@ -384,3 +388,37 @@ instalar_seguridad_formularios(app)
 # Asegurar que la carpeta de historias exista
 HISTORIAS_FOLDER = 'static/historias'
 os.makedirs(HISTORIAS_FOLDER, exist_ok=True)
+
+# --- RUTAS PARA HISTORIAS ---
+@app.route("/crear_historia", methods=["POST"])
+def crear_historia():
+    if 'usuario' not in session: return redirect(url_for("login"))
+    imagen_url = request.form.get("imagen_url", "").strip()
+    archivo = request.files.get("foto_historia")
+    if archivo and archivo.filename != '':
+        ext = archivo.filename.rsplit('.', 1)[-1].lower()
+        if ext in ALLOWED_EXTENSIONS:
+            nombre = f"hist_{uuid.uuid4().hex}.{ext}"
+            archivo.save(os.path.join('static/historias', nombre))
+            imagen_url = f"/static/historias/{nombre}"
+    if not imagen_url:
+        imagen_url = "https://picsum.photos/seed/historia/600/1000"
+    conn = get_db(); c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS historias (
+        id SERIAL PRIMARY KEY,
+        usuario TEXT,
+        imagen TEXT,
+        fecha TEXT DEFAULT 'Ahora'
+    )''')
+    c.execute("INSERT INTO historias (usuario, imagen) VALUES (%s, %s)", (session['usuario'], imagen_url))
+    conn.commit(); conn.close()
+    flash("¡Historia publicada!")
+    return redirect(url_for("feed"))
+
+@app.route("/api/historias")
+def api_historias():
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT id, usuario, imagen FROM historias ORDER BY id DESC LIMIT 20")
+    rows = c.fetchall()
+    conn.close()
+    return {"historias": [{"id": r[0], "usuario": r[1], "imagen": r[2]} for r in rows]}
