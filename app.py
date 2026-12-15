@@ -380,6 +380,40 @@ def cambiar_cuenta():
 @app.route("/salir")
 def salir(): session.pop('usuario', None); return redirect(url_for("login"))
 
+
+# --- RUTAS PARA HISTORIAS ---
+@app.route("/crear_historia", methods=["POST"])
+def crear_historia():
+    if 'usuario' not in session: return redirect(url_for("login"))
+    imagen_url = request.form.get("imagen_url", "").strip()
+    archivo = request.files.get("foto_historia")
+    if archivo and archivo.filename != '':
+        ext = archivo.filename.rsplit('.', 1)[-1].lower()
+        if ext in ALLOWED_EXTENSIONS:
+            nombre = f"hist_{uuid.uuid4().hex}.{ext}"
+            archivo.save(os.path.join('static/historias', nombre))
+            imagen_url = f"/static/historias/{nombre}"
+    if not imagen_url:
+        imagen_url = "https://picsum.photos/seed/historia/600/1000"
+    conn = get_db(); c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS historias (
+        id SERIAL PRIMARY KEY,
+        usuario TEXT,
+        imagen TEXT,
+        fecha TEXT DEFAULT 'Ahora'
+    )''')
+    c.execute("INSERT INTO historias (usuario, imagen) VALUES (%s, %s)", (session['usuario'], imagen_url))
+    conn.commit(); conn.close()
+    flash("¡Historia publicada!")
+    return redirect(url_for("feed"))
+
+@app.route("/api/historias")
+def api_historias():
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT id, usuario, imagen FROM historias ORDER BY id DESC LIMIT 20")
+    rows = c.fetchall()
+    conn.close()
+    return {"historias": [{"id": r[0], "usuario": r[1], "imagen": r[2]} for r in rows]}
 if __name__ == "__main__": app.run(debug=True)
 
 from seguridad_formularios import instalar_seguridad_formularios
@@ -389,70 +423,3 @@ instalar_seguridad_formularios(app)
 HISTORIAS_FOLDER = 'static/historias'
 os.makedirs(HISTORIAS_FOLDER, exist_ok=True)
 
-# --- RUTAS PARA HISTORIAS ---
-@app.route("/crear_historia", methods=["POST"])
-def crear_historia():
-    if 'usuario' not in session: return redirect(url_for("login"))
-    imagen_url = request.form.get("imagen_url", "").strip()
-    archivo = request.files.get("foto_historia")
-    if archivo and archivo.filename != '':
-        ext = archivo.filename.rsplit('.', 1)[-1].lower()
-        if ext in ALLOWED_EXTENSIONS:
-            nombre = f"hist_{uuid.uuid4().hex}.{ext}"
-            archivo.save(os.path.join('static/historias', nombre))
-            imagen_url = f"/static/historias/{nombre}"
-    if not imagen_url:
-        imagen_url = "https://picsum.photos/seed/historia/600/1000"
-    conn = get_db(); c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS historias (
-        id SERIAL PRIMARY KEY,
-        usuario TEXT,
-        imagen TEXT,
-        fecha TEXT DEFAULT 'Ahora'
-    )''')
-    c.execute("INSERT INTO historias (usuario, imagen) VALUES (%s, %s)", (session['usuario'], imagen_url))
-    conn.commit(); conn.close()
-    flash("¡Historia publicada!")
-    return redirect(url_for("feed"))
-
-@app.route("/api/historias")
-def api_historias():
-    conn = get_db(); c = conn.cursor()
-    c.execute("SELECT id, usuario, imagen FROM historias ORDER BY id DESC LIMIT 20")
-    rows = c.fetchall()
-    conn.close()
-    return {"historias": [{"id": r[0], "usuario": r[1], "imagen": r[2]} for r in rows]}
-
-# --- RUTAS PARA HISTORIAS ---
-@app.route("/crear_historia", methods=["POST"])
-def crear_historia():
-    if 'usuario' not in session: return redirect(url_for("login"))
-    imagen_url = request.form.get("imagen_url", "").strip()
-    archivo = request.files.get("foto_historia")
-    if archivo and archivo.filename != '':
-        ext = archivo.filename.rsplit('.', 1)[-1].lower()
-        if ext in ALLOWED_EXTENSIONS:
-            nombre = f"hist_{uuid.uuid4().hex}.{ext}"
-            archivo.save(os.path.join('static/historias', nombre))
-            imagen_url = f"/static/historias/{nombre}"
-    if not imagen_url:
-        imagen_url = "https://picsum.photos/seed/historia/600/1000"
-    conn = get_db(); c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS historias (
-        id SERIAL PRIMARY KEY,
-        usuario TEXT,
-        imagen TEXT,
-        fecha TEXT DEFAULT 'Ahora'
-    )''')
-    c.execute("INSERT INTO historias (usuario, imagen) VALUES (%s, %s)", (session['usuario'], imagen_url))
-    conn.commit(); conn.close()
-    flash("¡Historia publicada!")
-    return redirect(url_for("feed"))
-
-@app.route("/api/historias")
-def api_historias():
-    conn = get_db(); c = conn.cursor()
-    c.execute("SELECT id, usuario, imagen FROM historias ORDER BY id DESC LIMIT 20")
-    rows = c.fetchall()
-    conn.close()
-    return {"historias": [{"id": r[0], "usuario": r[1], "imagen": r[2]} for r in rows]}
