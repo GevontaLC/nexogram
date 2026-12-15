@@ -1,24 +1,81 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-import sqlite3
+import os
+import psycopg2
+from werkzeug.utils import secure_filename
+import uuid
 
 app = Flask(__name__)
 from reels import bp as reels_bp
 app.register_blueprint(reels_bp)
 app.secret_key = 'clave_secreta_super_segura'
 
+UPLOAD_FOLDER = 'static/uploads'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://nexogram:51RvZ0ms77jzF2BboLUPyCCckglq62Si@dpg-dcg59iavcj2c73d0p2fg-a/nexogram")
+
+def get_db():
+    return psycopg2.connect(DATABASE_URL)
+
 def init_db():
-    conn = sqlite3.connect('instagram.db')
+    conn = get_db()
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS usuarios (id INTEGER PRIMARY KEY, email TEXT UNIQUE, password TEXT)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS usuarios (
+        id SERIAL PRIMARY KEY,
+        email TEXT UNIQUE,
+        password TEXT,
+        nombre TEXT DEFAULT '',
+        bio TEXT DEFAULT ''
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS publicaciones (
+        id SERIAL PRIMARY KEY,
+        usuario TEXT,
+        imagen TEXT,
+        caption TEXT,
+        lugar TEXT DEFAULT 'Sin ubicación',
+        likes INTEGER DEFAULT 0,
+        fecha TEXT DEFAULT 'Hace un momento'
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS comentarios (
+        id SERIAL PRIMARY KEY,
+        post_id INTEGER,
+        usuario TEXT,
+        texto TEXT,
+        fecha TEXT DEFAULT 'Ahora'
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS seguidores (
+        id SERIAL PRIMARY KEY,
+        seguidor TEXT,
+        seguido TEXT,
+        UNIQUE(seguidor, seguido)
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS mensajes (
+        id SERIAL PRIMARY KEY,
+        de_usuario TEXT,
+        para_usuario TEXT,
+        texto TEXT,
+        fecha TEXT DEFAULT 'Ahora'
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS notificaciones (
+        id SERIAL PRIMARY KEY,
+        para_usuario TEXT,
+        de_usuario TEXT,
+        tipo TEXT,
+        texto TEXT,
+        fecha TEXT DEFAULT 'Ahora',
+        leida BOOLEAN DEFAULT FALSE
+    )''')
     conn.commit()
     conn.close()
 init_db()
 
-# --- DATOS DEL FEED ---
-publicaciones = [
-    {"id": 1, "usuario": "maria.viaja", "foto_perfil": "https://i.pravatar.cc/150?img=5", "imagen": "https://picsum.photos/seed/p1/800/800", "caption": "Hay lugares que siempre se sienten como casa. ✨ #viajes", "likes": 1284, "comentarios": [], "lugar": "Lima, Perú", "fecha": "Hace 2 horas", "etiquetas": ["@cafeconluz"], "liked": False, "guardado": False, "tipo": "foto"},
-    {"id": 2, "usuario": "cafeconluz", "foto_perfil": "https://i.pravatar.cc/150?img=15", "imagen": "https://picsum.photos/seed/p2/800/800", "caption": "El café de hoy. ☕ #cafe", "likes": 450, "comentarios": [], "lugar": "Barranco, Lima", "fecha": "Hace 5 horas", "etiquetas": [], "liked": False, "guardado": False, "tipo": "foto"},
-]
+def crear_notificacion(para, de, tipo, texto):
+    conn = get_db(); c = conn.cursor()
+    c.execute("INSERT INTO notificaciones (para_usuario, de_usuario, tipo, texto) VALUES (%s, %s, %s, %s)",
+              (para, de, tipo, texto))
+    conn.commit(); conn.close()
 
 historias = [
     {"usuario": "Tu historia", "foto": "https://i.pravatar.cc/150?img=10", "visto": False},
@@ -40,21 +97,8 @@ usuarios_db = [
 ]
 
 hashtags_db = ["#viajes", "#cafe", "#gastronomia", "#tecnologia", "#moda"]
-audios_db = ["Lo-Fi Beats", "Rock Clásico"]
 lugares_db = ["Lima, Perú", "Barranco, Lima", "México"]
 
-# --- DATOS DE MENSAJES ---
-conversaciones = [
-    {"id": 1, "usuario": "maria.viaja", "foto": "https://i.pravatar.cc/150?img=5", "ultimo_mensaje": "¡Hola! ¿Cómo va todo?", "hora": "10:30 AM", "mensajes": [
-        {"de": "maria.viaja", "texto": "¡Hola! ¿Cómo va todo?", "hora": "10:30 AM"},
-        {"de": "yo", "texto": "Todo bien, ¡programando en Python!", "hora": "10:31 AM"}
-    ]},
-    {"id": 2, "usuario": "cafeconluz", "foto": "https://i.pravatar.cc/150?img=15", "ultimo_mensaje": "Te envié una foto del café.", "hora": "Ayer", "mensajes": [
-        {"de": "cafeconluz", "texto": "Te envié una foto del café.", "hora": "Ayer"}
-    ]},
-]
-
-# --- RUTAS ---
 @app.route("/")
 def login(): return render_template("login.html")
 
@@ -63,117 +107,192 @@ def registro():
     if request.method == "POST":
         email, password = request.form.get("email"), request.form.get("password")
         try:
-            conn = sqlite3.connect('instagram.db'); c = conn.cursor()
-            c.execute("INSERT INTO usuarios (email, password) VALUES (?, ?)", (email, password))
+            conn = get_db(); c = conn.cursor()
+            c.execute("INSERT INTO usuarios (email, password, nombre) VALUES (%s, %s, %s)", (email, password, email))
             conn.commit(); conn.close()
-            flash("¡Cuenta creada!"); return redirect(url_for("login"))
-        except: flash("Ese correo ya está registrado.")
+            flash("¡Cuenta creada! Ya puedes iniciar sesión."); return redirect(url_for("login"))
+        except Exception:
+            flash("Ese correo ya está registrado.")
     return render_template("registro.html")
 
 @app.route("/entrar", methods=["POST"])
 def entrar():
     email, password = request.form.get("email"), request.form.get("password")
-    conn = sqlite3.connect('instagram.db'); c = conn.cursor()
-    c.execute("SELECT * FROM usuarios WHERE email = ? AND password = ?", (email, password))
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT * FROM usuarios WHERE email = %s AND password = %s", (email, password))
     user = c.fetchone(); conn.close()
-    if user: session['usuario'] = email; return redirect(url_for("feed"))
-    else: flash("Datos incorrectos."); return redirect(url_for("login"))
+    if user:
+        session['usuario'] = email
+        return redirect(url_for("feed"))
+    else:
+        flash("Datos incorrectos."); return redirect(url_for("login"))
 
 @app.route("/feed")
 def feed():
     if 'usuario' not in session: return redirect(url_for("login"))
-    return render_template("index.html", publicaciones=publicaciones, historias=historias, sugerencias=sugerencias, usuario=session['usuario'])
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT id, usuario, imagen, caption, lugar, likes, fecha FROM publicaciones ORDER BY id DESC")
+    rows = c.fetchall()
+    publicaciones_db = []
+    for r in rows:
+        post_id = r[0]
+        c.execute("SELECT usuario, texto FROM comentarios WHERE post_id = %s ORDER BY id ASC", (post_id,))
+        coments = [{"usuario": row[0], "texto": row[1]} for row in c.fetchall()]
+        publicaciones_db.append({
+            "id": post_id, "usuario": r[1], "imagen": r[2], "caption": r[3],
+            "lugar": r[4], "likes": r[5], "fecha": r[6],
+            "foto_perfil": "https://i.pravatar.cc/150?img=10",
+            "comentarios": coments, "etiquetas": [], "liked": False, "guardado": False, "tipo": "foto"
+        })
+    conn.close()
+    return render_template("index.html", publicaciones=publicaciones_db, historias=historias, sugerencias=sugerencias, usuario=session['usuario'])
 
-# --- RUTAS DE MENSAJES ---
+@app.route("/crear", methods=["GET", "POST"])
+def crear():
+    if 'usuario' not in session: return redirect(url_for("login"))
+    if request.method == "POST":
+        imagen_url = request.form.get("imagen_url", "").strip()
+        caption = request.form.get("caption", "")
+        lugar = request.form.get("lugar", "Sin ubicación")
+        archivo = request.files.get("foto_archivo")
+        if archivo and archivo.filename != '':
+            ext = archivo.filename.rsplit('.', 1)[-1].lower()
+            if ext in ALLOWED_EXTENSIONS:
+                nombre = f"{uuid.uuid4().hex}.{ext}"
+                archivo.save(os.path.join(app.config['UPLOAD_FOLDER'], nombre))
+                imagen_url = f"/static/uploads/{nombre}"
+        if not imagen_url:
+            imagen_url = "https://picsum.photos/seed/nueva/800/800"
+        conn = get_db(); c = conn.cursor()
+        c.execute("INSERT INTO publicaciones (usuario, imagen, caption, lugar) VALUES (%s, %s, %s, %s)",
+                  (session['usuario'], imagen_url, caption, lugar))
+        conn.commit(); conn.close()
+        flash("¡Publicación compartida con éxito!")
+        return redirect(url_for("feed"))
+    return render_template("crear.html", usuario=session['usuario'])
+
+@app.route("/like/<int:post_id>")
+def dar_like(post_id):
+    if 'usuario' not in session: return redirect(url_for("login"))
+    conn = get_db(); c = conn.cursor()
+    c.execute("UPDATE publicaciones SET likes = likes + 1 WHERE id = %s", (post_id,))
+    c.execute("SELECT usuario FROM publicaciones WHERE id = %s", (post_id,))
+    dueno = c.fetchone()
+    conn.commit(); conn.close()
+    if dueno and dueno[0] != session['usuario']:
+        crear_notificacion(dueno[0], session['usuario'], 'like', f"A {session['usuario']} le gustó tu publicación.")
+    return redirect(url_for("feed"))
+
+@app.route("/comentar/<int:post_id>", methods=["POST"])
+def comentar(post_id):
+    if 'usuario' not in session: return redirect(url_for("login"))
+    texto = request.form.get("texto")
+    if texto:
+        conn = get_db(); c = conn.cursor()
+        c.execute("INSERT INTO comentarios (post_id, usuario, texto) VALUES (%s, %s, %s)", (post_id, session['usuario'], texto))
+        c.execute("SELECT usuario FROM publicaciones WHERE id = %s", (post_id,))
+        dueno = c.fetchone()
+        conn.commit(); conn.close()
+        if dueno and dueno[0] != session['usuario']:
+            crear_notificacion(dueno[0], session['usuario'], 'comentario', f"{session['usuario']} comentó: {texto}")
+    return redirect(url_for("feed"))
+
+@app.route("/seguir/<string:usuario_a_seguir>")
+def seguir(usuario_a_seguir):
+    if 'usuario' not in session: return redirect(url_for("login"))
+    conn = get_db(); c = conn.cursor()
+    try:
+        c.execute("INSERT INTO seguidores (seguidor, seguido) VALUES (%s, %s)", (session['usuario'], usuario_a_seguir))
+        conn.commit()
+        crear_notificacion(usuario_a_seguir, session['usuario'], 'seguidor', f"{session['usuario']} empezó a seguirte.")
+        flash(f"¡Ahora sigues a {usuario_a_seguir}!")
+    except Exception:
+        flash("Ya lo seguías.")
+    conn.close()
+    return redirect(request.referrer or url_for("feed"))
+
 @app.route("/mensajes")
 def mensajes():
     if 'usuario' not in session: return redirect(url_for("login"))
-    return render_template("mensajes.html", conversaciones=conversaciones, usuario=session['usuario'])
+    return render_template("mensajes.html", conversaciones=[], usuario=session['usuario'])
 
-@app.route("/mensajes/<int:chat_id>")
-def chat(chat_id):
+@app.route("/mensajes/<string:otro_usuario>", methods=["GET", "POST"])
+def chat_con(otro_usuario):
     if 'usuario' not in session: return redirect(url_for("login"))
-    chat_actual = next((c for c in conversaciones if c["id"] == chat_id), None)
-    return render_template("chat.html", chat=chat_actual, usuario=session['usuario'])
+    conn = get_db(); c = conn.cursor()
+    if request.method == "POST":
+        texto = request.form.get("texto")
+        if texto:
+            c.execute("INSERT INTO mensajes (de_usuario, para_usuario, texto) VALUES (%s, %s, %s)", (session['usuario'], otro_usuario, texto))
+            conn.commit()
+    c.execute("""SELECT de_usuario, texto, fecha FROM mensajes
+                 WHERE (de_usuario = %s AND para_usuario = %s) OR (de_usuario = %s AND para_usuario = %s)
+                 ORDER BY id ASC""", (session['usuario'], otro_usuario, otro_usuario, session['usuario']))
+    msgs = [{"de": r[0], "texto": r[1], "hora": r[2]} for r in c.fetchall()]
+    conn.close()
+    return render_template("chat.html", chat={"usuario": otro_usuario, "mensajes": msgs}, usuario=session['usuario'])
 
-@app.route("/enviar_mensaje/<int:chat_id>", methods=["POST"])
-def enviar_mensaje(chat_id):
-    texto = request.form.get("texto")
-    if texto:
-        for c in conversaciones:
-            if c["id"] == chat_id:
-                c["mensajes"].append({"de": "yo", "texto": texto, "hora": "Ahora"})
-                c["ultimo_mensaje"] = texto
-    return redirect(url_for("chat", chat_id=chat_id))
+@app.route("/api/mensajes/<string:otro_usuario>")
+def api_mensajes(otro_usuario):
+    if 'usuario' not in session: return {"error": "no auth"}, 401
+    conn = get_db(); c = conn.cursor()
+    c.execute("""SELECT de_usuario, texto, fecha FROM mensajes
+                 WHERE (de_usuario = %s AND para_usuario = %s) OR (de_usuario = %s AND para_usuario = %s)
+                 ORDER BY id ASC""", (session['usuario'], otro_usuario, otro_usuario, session['usuario']))
+    msgs = [{"de": r[0], "texto": r[1], "hora": r[2]} for r in c.fetchall()]
+    conn.close()
+    return {"mensajes": msgs}
 
-# --- RUTAS DE OTRAS SECCIONES ---
 @app.route("/explorar")
-def explorar(): return render_template("explorar.html", publicaciones=publicaciones, reels=reels, usuarios_db=usuarios_db, usuario=session.get('usuario'))
+def explorar():
+    if 'usuario' not in session: return redirect(url_for("login"))
+    return render_template("explorar.html", publicaciones=[], reels=reels, usuarios_db=usuarios_db, usuario=session['usuario'])
 
 @app.route("/buscar")
 def buscar():
     if 'usuario' not in session: return redirect(url_for("login"))
     q = request.args.get("q", "").lower().strip()
     res_usuarios = [u for u in usuarios_db if q in u["usuario"].lower() or q in u["nombre"].lower()] if q else []
-    res_posts = [p for p in publicaciones if q in p["caption"].lower()] if q else []
     res_hashtags = [h for h in hashtags_db if q in h.lower()] if q else []
     res_lugares = [l for l in lugares_db if q in l.lower()] if q else []
-    return render_template("buscar.html", busqueda=q, usuarios=res_usuarios, posts=res_posts, hashtags=res_hashtags, lugares=res_lugares, todos_usuarios=usuarios_db, todos_tags=hashtags_db, todos_lugares=lugares_db, usuario=session['usuario'])
+    return render_template("buscar.html", busqueda=q, usuarios=res_usuarios, posts=[], hashtags=res_hashtags, lugares=res_lugares, todos_usuarios=usuarios_db, todos_tags=hashtags_db, todos_lugares=lugares_db, usuario=session['usuario'])
 
 @app.route("/reels")
 def ver_reels(): return redirect(url_for("reels.ver"))
 
 @app.route("/notificaciones")
-def notificaciones(): return render_template("notificaciones.html", usuario=session.get('usuario'))
-
-@app.route("/crear", methods=["GET", "POST"])
-def crear(): return render_template("crear.html", usuario=session.get('usuario'))
+def notificaciones():
+    if 'usuario' not in session: return redirect(url_for("login"))
+    conn = get_db(); c = conn.cursor()
+    c.execute("SELECT id, de_usuario, tipo, texto, fecha, leida FROM notificaciones WHERE para_usuario = %s ORDER BY id DESC", (session['usuario'],))
+    rows = c.fetchall()
+    conn.close()
+    notifs = []
+    for r in rows:
+        icono = "❤️" if r[2] == "like" else "💬" if r[2] == "comentario" else "👤"
+        notifs.append({"id": r[0], "de_usuario": r[1], "tipo": r[2], "texto": r[3], "hora": r[4], "icono": icono, "leida": r[5]})
+    return render_template("notificaciones.html", usuario=session.get('usuario'), notificaciones=notifs)
 
 @app.route("/perfil")
 def perfil():
     if 'usuario' not in session: return redirect(url_for("login"))
     perfil_db = {
         "usuario": session['usuario'],
-        "nombre": session.get("perfil_nombre", "Tu Nombre Completo"),
-        "biografia": "Amante del código y los viajes. 🌍✨",
+        "nombre": session.get("perfil_nombre", session['usuario']),
+        "biografia": session.get("perfil_biografia", "Amante del código y los viajes. 🌍✨"),
         "foto": url_for("static", filename="avatar_predeterminado.svg"),
-        "seguidores": 150,
-        "seguidos": 120,
-        "publicaciones_count": 12,
-        "historias_destacadas": [
-            {"titulo": "Viajes", "foto": "https://picsum.photos/seed/h1/100/100"},
-            {"titulo": "Café", "foto": "https://picsum.photos/seed/h2/100/100"},
-            {"titulo": "Código", "foto": "https://picsum.photos/seed/h3/100/100"},
-        ],
-        "publicaciones": publicaciones,
-        "etiquetadas": [
-            {"imagen": "https://picsum.photos/seed/e1/600/600"},
-            {"imagen": "https://picsum.photos/seed/e2/600/600"},
-        ],
-        "archivo": [
-            {"imagen": "https://picsum.photos/seed/a1/600/600"},
-            {"imagen": "https://picsum.photos/seed/a2/600/600"},
-        ],
-        "actividad": [
-            {"texto": "Te gustó una publicación de maria.viaja.", "hora": "Hace 2 horas"},
-            {"texto": "Comentaste en la foto de cafeconluz.", "hora": "Ayer"},
-        ]
+        "seguidores": 150, "seguidos": 120, "publicaciones_count": 12,
+        "historias_destacadas": [], "publicaciones": [], "etiquetadas": [], "archivo": [], "actividad": []
     }
     return render_template("perfil.html", usuario=session['usuario'], perfil=perfil_db)
 
 @app.route("/perfil_usuario/<string:nombre_usuario>")
 def perfil_usuario(nombre_usuario):
     if 'usuario' not in session: return redirect(url_for("login"))
-    # Buscamos al usuario en la base de datos
     user_info = next((u for u in usuarios_db if u["usuario"] == nombre_usuario), None)
     if not user_info:
-        flash("Usuario no encontrado.")
-        return redirect(url_for("explorar"))
-    
-    # Buscamos sus publicaciones
-    sus_posts = [p for p in publicaciones if p["usuario"] == nombre_usuario]
-    
-    return render_template("perfil_usuario.html", user_info=user_info, publicaciones=sus_posts, usuario=session['usuario'])
+        flash("Usuario no encontrado."); return redirect(url_for("explorar"))
+    return render_template("perfil_usuario.html", user_info=user_info, publicaciones=[], usuario=session['usuario'])
 
 @app.route("/configuracion")
 def configuracion():
@@ -215,56 +334,29 @@ def preferencias():
     if 'usuario' not in session: return redirect(url_for("login"))
     return render_template("preferencias.html", usuario=session['usuario'])
 
-    return redirect(url_for("perfil"))
-    if 'usuario' not in session: return redirect(url_for("login"))
-    if request.method == "POST":
-        # Aquí simulamos que guardamos los datos nuevos
-        flash("¡Perfil actualizado con éxito!")
-        return redirect(url_for("perfil"))
-    return render_template("editar_perfil.html", usuario=session['usuario'])
-
-
 @app.route("/cambiar_password", methods=["POST"])
 def cambiar_password():
-    if 'usuario' not in session:
-        return redirect(url_for("login"))
-    
+    if 'usuario' not in session: return redirect(url_for("login"))
     nueva_pass = request.form.get("nueva_password")
     confirmar_pass = request.form.get("confirmar_password")
-    
     if nueva_pass and nueva_pass == confirmar_pass:
-        conn = sqlite3.connect('instagram.db')
-        c = conn.cursor()
-        c.execute("UPDATE usuarios SET password = ? WHERE email = ?", (nueva_pass, session['usuario']))
-        conn.commit()
-        conn.close()
+        conn = get_db(); c = conn.cursor()
+        c.execute("UPDATE usuarios SET password = %s WHERE email = %s", (nueva_pass, session['usuario']))
+        conn.commit(); conn.close()
         flash("¡Contraseña actualizada correctamente!")
     else:
-        flash("Las contraseñas no coinciden. Inténtalo de nuevo.")
-        
+        flash("Las contraseñas no coinciden.")
     return redirect(url_for("centro_cuentas"))
 
-@app.route("/coleccion/<nombre>")
-def ver_coleccion(nombre):
+@app.route("/editar_perfil", methods=["GET", "POST"])
+def editar_perfil():
     if 'usuario' not in session: return redirect(url_for("login"))
-    # Simulamos fotos dependiendo de la colección
-    fotos = []
-    if nombre == "Inspiración":
-        fotos = ["https://picsum.photos/seed/i1/300/300", "https://picsum.photos/seed/i2/300/300", "https://picsum.photos/seed/i3/300/300"]
-    elif nombre == "Viajes":
-        fotos = ["https://picsum.photos/seed/v1/300/300", "https://picsum.photos/seed/v2/300/300", "https://picsum.photos/seed/v3/300/300", "https://picsum.photos/seed/v4/300/300"]
-    else:
-        fotos = ["https://picsum.photos/seed/g1/300/300"]
-        
-    return render_template("ver_coleccion.html", nombre_coleccion=nombre, fotos=fotos, usuario=session['usuario'])
-
-@app.route("/actividad/<seccion>")
-def ver_actividad(seccion):
-    if 'usuario' not in session: return redirect(url_for("login"))
-    titulo = seccion.replace("_", " ").title()
-    # Generamos fotos de ejemplo dependiendo de la sección
-    fotos = [f"https://picsum.photos/seed/{seccion}{i}/300/300" for i in range(1, 7)]
-    return render_template("ver_actividad.html", titulo=titulo, fotos=fotos, usuario=session['usuario'])
+    if request.method == "POST":
+        session['perfil_nombre'] = request.form.get("nombre", session['usuario'])
+        session['perfil_biografia'] = request.form.get("biografia", "")
+        flash("¡Perfil actualizado!")
+        return redirect(url_for("perfil"))
+    return redirect(url_for("perfil"))
 
 @app.route("/reportar")
 def reportar():
@@ -281,114 +373,7 @@ def cambiar_cuenta():
     if 'usuario' not in session: return redirect(url_for("login"))
     return render_template("cambiar_cuenta.html", usuario=session['usuario'])
 
-@app.route("/enviar_reporte", methods=["POST"])
-def enviar_reporte():
-    if 'usuario' not in session: return redirect(url_for("login"))
-    # Aquí simplemente mostramos un mensaje de éxito
-    flash("¡Gracias! Tu reporte ha sido enviado a nuestro equipo de soporte.")
-    return redirect(url_for("reportar"))
-
-@app.route("/ocultar/<int:post_id>")
-def ocultar(post_id):
-    flash("Publicación ocultada.")
-    return redirect(url_for("feed"))
-
-@app.route("/no_interesa/<int:post_id>")
-def no_interesa(post_id):
-    flash("Marcada como No me interesa.")
-    return redirect(url_for("feed"))
-
-@app.route("/reportar/<int:post_id>")
-def reportar_feed(post_id):
-    flash("Publicación reportada.")
-    return redirect(url_for("feed"))
-
-@app.route("/like/<int:post_id>")
-def dar_like(post_id):
-    if 'usuario' not in session: return redirect(url_for("login"))
-    for p in publicaciones:
-        if p["id"] == post_id:
-            p["liked"] = not p["liked"]
-            p["likes"] += 1 if p["liked"] else -1
-    return redirect(url_for("feed"))
-
-@app.route("/subir_reel", methods=["GET", "POST"])
-def subir_reel():
-    if 'usuario' not in session: return redirect(url_for("login"))
-    if request.method == "POST":
-        flash("¡Reel publicado con éxito!")
-        return redirect(url_for("ver_reels"))
-    return render_template("subir_reel.html", usuario=session['usuario'])
-
-@app.route("/eliminar_reel/<int:reel_id>")
-def eliminar_reel(reel_id):
-    flash("Reel eliminado correctamente.")
-    return redirect(url_for("ver_reels"))
-
-
-    if 'usuario' not in session: return redirect(url_for("login"))
-    if request.method == "POST":
-        # Guardamos los datos en la sesión para que no se pierdan al recargar
-        session['perfil_nombre'] = request.form.get("nombre", "Tu Nombre Completo")
-        session['perfil_biografia'] = request.form.get("biografia", "Amante del código.")
-        session['perfil_usuario'] = request.form.get("usuario", "")
-        flash("¡Perfil actualizado con éxito!")
-        return redirect(url_for("perfil"))
-    return redirect(url_for("perfil"))
-    return redirect(url_for("perfil"))
-@app.route("/editar_perfil", methods=["GET", "POST"])
-def editar_perfil():
-    if 'usuario' not in session: return redirect(url_for("login"))
-    if request.method == "POST":
-        # Guardar datos de texto
-        session['perfil_nombre'] = request.form.get("nombre", "Tu Nombre Completo")
-        session['perfil_biografia'] = request.form.get("biografia", "Amante del código.")
-        session['perfil_usuario'] = request.form.get("usuario", "")
-        
-        # Guardar la foto si se subió un archivo
-        archivo = request.files.get('foto_archivo')
-        if False and archivo and archivo.filename != '':
-            # Guardar el archivo en la carpeta static
-            nombre_archivo = "perfil_" + session['usuario'] + ".jpg"
-            archivo.save(f"static/{nombre_archivo}")
-            session['perfil_foto'] = "/static/" + nombre_archivo
-            
-        flash("¡Perfil actualizado con éxito!")
-        return redirect(url_for("perfil"))
-    return redirect(url_for("perfil"))
-
-@app.route("/api/mensajes/<string:otro_usuario>")
-def api_mensajes(otro_usuario):
-    if 'usuario' not in session: return {"error": "no auth"}, 401
-    conn = get_db(); c = conn.cursor()
-    c.execute("""SELECT de_usuario, texto, fecha FROM mensajes 
-                 WHERE (de_usuario = %s AND para_usuario = %s) OR (de_usuario = %s AND para_usuario = %s)
-                 ORDER BY id ASC""", (session['usuario'], otro_usuario, otro_usuario, session['usuario']))
-    msgs = [{"de": r[0], "texto": r[1], "hora": r[2]} for r in c.fetchall()]
-    conn.close()
-    return {"mensajes": msgs}
-
-@app.route("/api/mensajes/<string:otro_usuario>")
-
-from seguridad_cuentas import instalar_seguridad
-instalar_seguridad(app)
-
-from publicaciones_reales import instalar_publicaciones
-instalar_publicaciones(app, publicaciones, historias, sugerencias)
-
-from perfiles_reales import instalar_perfiles
-instalar_perfiles(app)
-
-from chats_reales import instalar_chats_reales
-instalar_chats_reales(app)
-
-from seguridad_reels import instalar_seguridad_reels
-instalar_seguridad_reels(app)
-
-from seguridad_formularios import instalar_seguridad_formularios
-instalar_seguridad_formularios(app)
-
-from avisos_mensajes import instalar_avisos_mensajes
-instalar_avisos_mensajes(app)
+@app.route("/salir")
+def salir(): session.pop('usuario', None); return redirect(url_for("login"))
 
 if __name__ == "__main__": app.run(debug=True)
