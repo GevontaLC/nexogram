@@ -380,3 +380,7 @@ if __name__ == "__main__": app.run(debug=True)
 
 from seguridad_formularios import instalar_seguridad_formularios
 instalar_seguridad_formularios(app)
+
+# Asegurar que la carpeta de historias exista
+HISTORIAS_FOLDER = 'static/historias'
+os.makedirs(HISTORIAS_FOLDER, exist_ok=True)
