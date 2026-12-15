@@ -377,3 +377,6 @@ def cambiar_cuenta():
 def salir(): session.pop('usuario', None); return redirect(url_for("login"))
 
 if __name__ == "__main__": app.run(debug=True)
+
+from seguridad_formularios import instalar_seguridad_formularios
+instalar_seguridad_formularios(app)
